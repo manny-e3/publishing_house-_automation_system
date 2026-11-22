@@ -17,37 +17,43 @@
                                     <li class="breadcrumb-item active">{{ $prospect->book_title }}</li>
                                 </ul>
                             </nav>
-                            <div class="d-flex align-items-center flex-wrap gap-2">
-                                <h3 class="nk-block-title page-title mb-0">{{ $prospect->book_title }}</h3>
-                                @php
-                                    $currentPhase = $prospect->design_phase?->value ?? $prospect->design_phase ?? 'queued';
-                                    $phaseBadge = match($currentPhase) {
-                                        'approved' => 'bg-success',
-                                        'in_progress' => 'bg-info',
-                                        'cover_pending_review', 'interior_pending_review' => 'bg-warning',
-                                        default => 'bg-secondary'
-                                    };
-                                @endphp
-                                <span class="badge {{ $phaseBadge }} text-white text-uppercase px-2 py-1">
-                                    {{ ucfirst(str_replace('_', ' ', $currentPhase)) }}
-                                </span>
-                                @if($gate1Cleared)
-                                    <span class="badge bg-success-dim text-success border border-success">
-                                        <em class="icon ni ni-unlock me-1"></em> Gate 1 Cleared
-                                    </span>
-                                @else
-                                    <span class="badge bg-danger-dim text-danger border border-danger">
-                                        <em class="icon ni ni-lock me-1"></em> Gate 1 Locked
-                                    </span>
-                                @endif
-                            </div>
-                            <div class="nk-block-des text-soft mt-1">
-                                <p class="mb-0">
-                                    Author: <strong class="text-dark">{{ $prospect->name }}</strong>
-                                    <span class="text-muted mx-1">&bull;</span> Model: <strong class="text-dark">{{ $prospect->isTraditional() ? 'Traditional' : 'Osisi Hybrid' }}</strong>
-                                    <span class="text-muted mx-1">&bull;</span> Word Count: <strong class="text-dark">{{ number_format($prospect->number_of_words) }}</strong>
-                                    <span class="text-muted mx-1">&bull;</span> ISBN: <strong class="text-dark">{{ $prospect->isbn_code ?? 'Pending Registration' }}</strong>
-                                </p>
+                            @php
+                                $currentPhase = $prospect->design_phase?->value ?? $prospect->design_phase ?? 'queued';
+                                $phaseBadge = match($currentPhase) {
+                                    'approved' => 'bg-success',
+                                    'in_progress' => 'bg-info',
+                                    'cover_pending_review', 'interior_pending_review' => 'bg-warning',
+                                    default => 'bg-secondary'
+                                };
+                            @endphp
+                            <div class="mb-3">
+                                <div class="d-flex align-items-center flex-wrap gap-2 mb-2">
+                                    <h2 class="nk-block-title page-title mb-0" style="font-family: 'EB Garamond', Georgia, serif; font-size: 1.9rem; line-height: 1.3; color: #1c274c;">
+                                        {{ $prospect->book_title }}
+                                    </h2>
+                                    <div class="d-inline-flex align-items-center gap-1 flex-wrap">
+                                        <span class="badge {{ $phaseBadge }} text-white text-uppercase px-2.5 py-1" style="font-size: 11px;">
+                                            {{ ucfirst(str_replace('_', ' ', $currentPhase)) }}
+                                        </span>
+                                        @if($gate1Cleared)
+                                            <span class="badge bg-success-dim text-success border border-success px-2 py-1" style="font-size: 11px;">
+                                                <em class="icon ni ni-unlock me-1"></em> Gate 1 Cleared
+                                            </span>
+                                        @else
+                                            <span class="badge bg-danger-dim text-danger border border-danger px-2 py-1" style="font-size: 11px;">
+                                                <em class="icon ni ni-lock me-1"></em> Gate 1 Locked
+                                            </span>
+                                        @endif
+                                    </div>
+                                </div>
+                                <div class="nk-block-des text-soft mt-1">
+                                    <p class="mb-0 fs-14px" style="line-height: 1.6;">
+                                        Author: <strong class="text-dark">{{ $prospect->name }}</strong>
+                                        <span class="text-muted mx-2">&bull;</span> Model: <strong class="text-dark">{{ $prospect->isTraditional() ? 'Traditional' : 'Osisi Hybrid' }}</strong>
+                                        <span class="text-muted mx-2">&bull;</span> Word Count: <strong class="text-dark">{{ number_format($prospect->number_of_words) }}</strong>
+                                        <span class="text-muted mx-2">&bull;</span> ISBN: <strong class="text-dark">{{ $prospect->isbn_code ?? 'Pending Registration' }}</strong>
+                                    </p>
+                                </div>
                             </div>
                         </div>
                         <div class="nk-block-head-content d-flex align-items-center gap-2 mt-2 mt-sm-0">
@@ -165,23 +171,31 @@
                                     </p>
 
                                     @if($prospect->epub_file_url)
-                                        <div class="bg-success-dim border border-success-subtle p-2 rounded d-flex justify-content-between align-items-center">
-                                            <div class="d-flex align-items-center text-truncate me-2">
-                                                <em class="icon ni ni-check-circle-fill text-success fs-4 me-2"></em>
-                                                <div class="text-truncate">
-                                                    <span class="fw-bold small text-dark d-block text-truncate">{{ basename($prospect->epub_file_url) }}</span>
-                                                    <span class="text-success small" style="font-size: 11px;">Verified production artifact ready for release</span>
+                                        <div class="card card-bordered bg-lighter rounded-3 p-3 mb-2">
+                                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                                                <div class="d-flex align-items-center">
+                                                    <div class="user-avatar bg-success-dim text-success me-3" style="width: 44px; height: 44px; border-radius: 8px;">
+                                                        <em class="icon ni ni-file-code fs-3"></em>
+                                                    </div>
+                                                    <div>
+                                                        <span class="fw-bold text-dark d-block fs-14px">
+                                                            {{ \Illuminate\Support\Str::slug($prospect->book_title ?: 'manuscript') }}_epub_reflowable.epub
+                                                        </span>
+                                                        <span class="text-success small d-flex align-items-center gap-1 mt-1" style="font-size: 12px;">
+                                                            <em class="icon ni ni-check-circle-fill"></em> Verified production artifact ready for release
+                                                        </span>
+                                                    </div>
                                                 </div>
-                                            </div>
-                                            <div class="d-flex gap-2 flex-shrink-0">
-                                                <a href="{{ asset($prospect->epub_file_url) }}" class="btn btn-xs btn-outline-success bg-white" target="_blank" download>
-                                                    <em class="icon ni ni-download me-1"></em> Download
-                                                </a>
-                                                @if($gate1Cleared)
-                                                    <button type="button" class="btn btn-xs btn-outline-secondary bg-white" data-bs-toggle="collapse" data-bs-target="#replace-epub">
-                                                        <em class="icon ni ni-reload me-1"></em> Replace
-                                                    </button>
-                                                @endif
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <a href="{{ asset($prospect->epub_file_url) }}" class="btn btn-sm btn-outline-success bg-white d-inline-flex align-items-center gap-1 px-3 py-1 shadow-sm" target="_blank" download style="min-height: 34px; line-height: 1.4; font-weight: 500;">
+                                                        <em class="icon ni ni-download fs-6"></em> <span>Download</span>
+                                                    </a>
+                                                    @if($gate1Cleared)
+                                                        <button type="button" class="btn btn-sm btn-outline-primary bg-white d-inline-flex align-items-center gap-1 px-3 py-1 shadow-sm" data-bs-toggle="collapse" data-bs-target="#replace-epub" style="min-height: 34px; line-height: 1.4; font-weight: 500;">
+                                                            <em class="icon ni ni-reload fs-6"></em> <span>Replace</span>
+                                                        </button>
+                                                    @endif
+                                                </div>
                                             </div>
                                         </div>
                                         @if($gate1Cleared)
@@ -251,23 +265,31 @@
                                     </p>
 
                                     @if($prospect->ebook_pdf_url)
-                                        <div class="bg-success-dim border border-success-subtle p-2 rounded d-flex justify-content-between align-items-center">
-                                            <div class="d-flex align-items-center text-truncate me-2">
-                                                <em class="icon ni ni-check-circle-fill text-success fs-4 me-2"></em>
-                                                <div class="text-truncate">
-                                                    <span class="fw-bold small text-dark d-block text-truncate">{{ basename($prospect->ebook_pdf_url) }}</span>
-                                                    <span class="text-success small" style="font-size: 11px;">Verified tablet proof ready for distribution</span>
+                                        <div class="card card-bordered bg-lighter rounded-3 p-3 mb-2">
+                                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                                                <div class="d-flex align-items-center">
+                                                    <div class="user-avatar bg-success-dim text-success me-3" style="width: 44px; height: 44px; border-radius: 8px;">
+                                                        <em class="icon ni ni-file-pdf fs-3"></em>
+                                                    </div>
+                                                    <div>
+                                                        <span class="fw-bold text-dark d-block fs-14px">
+                                                            {{ \Illuminate\Support\Str::slug($prospect->book_title ?: 'manuscript') }}_tablet_ebook.pdf
+                                                        </span>
+                                                        <span class="text-success small d-flex align-items-center gap-1 mt-1" style="font-size: 12px;">
+                                                            <em class="icon ni ni-check-circle-fill"></em> Verified tablet proof ready for distribution
+                                                        </span>
+                                                    </div>
                                                 </div>
-                                            </div>
-                                            <div class="d-flex gap-2 flex-shrink-0">
-                                                <a href="{{ asset($prospect->ebook_pdf_url) }}" class="btn btn-xs btn-outline-success bg-white" target="_blank" download>
-                                                    <em class="icon ni ni-download me-1"></em> Download
-                                                </a>
-                                                @if($gate1Cleared)
-                                                    <button type="button" class="btn btn-xs btn-outline-secondary bg-white" data-bs-toggle="collapse" data-bs-target="#replace-ebook-pdf">
-                                                        <em class="icon ni ni-reload me-1"></em> Replace
-                                                    </button>
-                                                @endif
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <a href="{{ asset($prospect->ebook_pdf_url) }}" class="btn btn-sm btn-outline-success bg-white d-inline-flex align-items-center gap-1 px-3 py-1 shadow-sm" target="_blank" download style="min-height: 34px; line-height: 1.4; font-weight: 500;">
+                                                        <em class="icon ni ni-download fs-6"></em> <span>Download</span>
+                                                    </a>
+                                                    @if($gate1Cleared)
+                                                        <button type="button" class="btn btn-sm btn-outline-primary bg-white d-inline-flex align-items-center gap-1 px-3 py-1 shadow-sm" data-bs-toggle="collapse" data-bs-target="#replace-ebook-pdf" style="min-height: 34px; line-height: 1.4; font-weight: 500;">
+                                                            <em class="icon ni ni-reload fs-6"></em> <span>Replace</span>
+                                                        </button>
+                                                    @endif
+                                                </div>
                                             </div>
                                         </div>
                                         @if($gate1Cleared)
@@ -337,23 +359,31 @@
                                     </p>
 
                                     @if($prospect->print_ready_pdf_url)
-                                        <div class="bg-success-dim border border-success-subtle p-2 rounded d-flex justify-content-between align-items-center">
-                                            <div class="d-flex align-items-center text-truncate me-2">
-                                                <em class="icon ni ni-check-circle-fill text-success fs-4 me-2"></em>
-                                                <div class="text-truncate">
-                                                    <span class="fw-bold small text-dark d-block text-truncate">{{ basename($prospect->print_ready_pdf_url) }}</span>
-                                                    <span class="text-success small" style="font-size: 11px;">Verified press blueprint ready for physical print</span>
+                                        <div class="card card-bordered bg-lighter rounded-3 p-3 mb-2">
+                                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                                                <div class="d-flex align-items-center">
+                                                    <div class="user-avatar bg-success-dim text-success me-3" style="width: 44px; height: 44px; border-radius: 8px;">
+                                                        <em class="icon ni ni-printer fs-3"></em>
+                                                    </div>
+                                                    <div>
+                                                        <span class="fw-bold text-dark d-block fs-14px">
+                                                            {{ \Illuminate\Support\Str::slug($prospect->book_title ?: 'manuscript') }}_press_blueprint.pdf
+                                                        </span>
+                                                        <span class="text-success small d-flex align-items-center gap-1 mt-1" style="font-size: 12px;">
+                                                            <em class="icon ni ni-check-circle-fill"></em> Verified press blueprint ready for physical print
+                                                        </span>
+                                                    </div>
                                                 </div>
-                                            </div>
-                                            <div class="d-flex gap-2 flex-shrink-0">
-                                                <a href="{{ asset($prospect->print_ready_pdf_url) }}" class="btn btn-xs btn-outline-success bg-white" target="_blank" download>
-                                                    <em class="icon ni ni-download me-1"></em> Download
-                                                </a>
-                                                @if($gate1Cleared)
-                                                    <button type="button" class="btn btn-xs btn-outline-secondary bg-white" data-bs-toggle="collapse" data-bs-target="#replace-print-pdf">
-                                                        <em class="icon ni ni-reload me-1"></em> Replace
-                                                    </button>
-                                                @endif
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <a href="{{ asset($prospect->print_ready_pdf_url) }}" class="btn btn-sm btn-outline-success bg-white d-inline-flex align-items-center gap-1 px-3 py-1 shadow-sm" target="_blank" download style="min-height: 34px; line-height: 1.4; font-weight: 500;">
+                                                        <em class="icon ni ni-download fs-6"></em> <span>Download</span>
+                                                    </a>
+                                                    @if($gate1Cleared)
+                                                        <button type="button" class="btn btn-sm btn-outline-primary bg-white d-inline-flex align-items-center gap-1 px-3 py-1 shadow-sm" data-bs-toggle="collapse" data-bs-target="#replace-print-pdf" style="min-height: 34px; line-height: 1.4; font-weight: 500;">
+                                                            <em class="icon ni ni-reload fs-6"></em> <span>Replace</span>
+                                                        </button>
+                                                    @endif
+                                                </div>
                                             </div>
                                         </div>
                                         @if($gate1Cleared)
@@ -423,23 +453,31 @@
                                     </p>
 
                                     @if($prospect->amazon_kdp_ready_url)
-                                        <div class="bg-success-dim border border-success-subtle p-2 rounded d-flex justify-content-between align-items-center">
-                                            <div class="d-flex align-items-center text-truncate me-2">
-                                                <em class="icon ni ni-check-circle-fill text-success fs-4 me-2"></em>
-                                                <div class="text-truncate">
-                                                    <span class="fw-bold small text-dark d-block text-truncate">{{ basename($prospect->amazon_kdp_ready_url) }}</span>
-                                                    <span class="text-success small" style="font-size: 11px;">Verified Amazon syndication bundle</span>
+                                        <div class="card card-bordered bg-lighter rounded-3 p-3 mb-2">
+                                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                                                <div class="d-flex align-items-center">
+                                                    <div class="user-avatar bg-success-dim text-success me-3" style="width: 44px; height: 44px; border-radius: 8px;">
+                                                        <em class="icon ni ni-package fs-3"></em>
+                                                    </div>
+                                                    <div>
+                                                        <span class="fw-bold text-dark d-block fs-14px">
+                                                            {{ \Illuminate\Support\Str::slug($prospect->book_title ?: 'manuscript') }}_amazon_kdp_bundle.{{ pathinfo($prospect->amazon_kdp_ready_url, PATHINFO_EXTENSION) ?: 'zip' }}
+                                                        </span>
+                                                        <span class="text-success small d-flex align-items-center gap-1 mt-1" style="font-size: 12px;">
+                                                            <em class="icon ni ni-check-circle-fill"></em> Verified Amazon syndication bundle
+                                                        </span>
+                                                    </div>
                                                 </div>
-                                            </div>
-                                            <div class="d-flex gap-2 flex-shrink-0">
-                                                <a href="{{ asset($prospect->amazon_kdp_ready_url) }}" class="btn btn-xs btn-outline-success bg-white" target="_blank" download>
-                                                    <em class="icon ni ni-download me-1"></em> Download
-                                                </a>
-                                                @if($gate1Cleared)
-                                                    <button type="button" class="btn btn-xs btn-outline-secondary bg-white" data-bs-toggle="collapse" data-bs-target="#replace-kdp">
-                                                        <em class="icon ni ni-reload me-1"></em> Replace
-                                                    </button>
-                                                @endif
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <a href="{{ asset($prospect->amazon_kdp_ready_url) }}" class="btn btn-sm btn-outline-success bg-white d-inline-flex align-items-center gap-1 px-3 py-1 shadow-sm" target="_blank" download style="min-height: 34px; line-height: 1.4; font-weight: 500;">
+                                                        <em class="icon ni ni-download fs-6"></em> <span>Download</span>
+                                                    </a>
+                                                    @if($gate1Cleared)
+                                                        <button type="button" class="btn btn-sm btn-outline-primary bg-white d-inline-flex align-items-center gap-1 px-3 py-1 shadow-sm" data-bs-toggle="collapse" data-bs-target="#replace-kdp" style="min-height: 34px; line-height: 1.4; font-weight: 500;">
+                                                            <em class="icon ni ni-reload fs-6"></em> <span>Replace</span>
+                                                        </button>
+                                                    @endif
+                                                </div>
                                             </div>
                                         </div>
                                         @if($gate1Cleared)
@@ -509,23 +547,31 @@
                                     </p>
 
                                     @if($prospect->cover_design_path)
-                                        <div class="bg-success-dim border border-success-subtle p-2 rounded d-flex justify-content-between align-items-center">
-                                            <div class="d-flex align-items-center text-truncate me-2">
-                                                <em class="icon ni ni-check-circle-fill text-success fs-4 me-2"></em>
-                                                <div class="text-truncate">
-                                                    <span class="fw-bold small text-dark d-block text-truncate">{{ basename($prospect->cover_design_path) }}</span>
-                                                    <span class="text-success small" style="font-size: 11px;">Verified 300 DPI jacket print artwork</span>
+                                        <div class="card card-bordered bg-lighter rounded-3 p-3 mb-2">
+                                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                                                <div class="d-flex align-items-center">
+                                                    <div class="user-avatar bg-success-dim text-success me-3" style="width: 44px; height: 44px; border-radius: 8px;">
+                                                        <em class="icon ni ni-img fs-3"></em>
+                                                    </div>
+                                                    <div>
+                                                        <span class="fw-bold text-dark d-block fs-14px">
+                                                            {{ \Illuminate\Support\Str::slug($prospect->book_title ?: 'manuscript') }}_cover_artwork_300dpi.{{ pathinfo($prospect->cover_design_path, PATHINFO_EXTENSION) ?: 'jpg' }}
+                                                        </span>
+                                                        <span class="text-success small d-flex align-items-center gap-1 mt-1" style="font-size: 12px;">
+                                                            <em class="icon ni ni-check-circle-fill"></em> Verified 300 DPI jacket print artwork
+                                                        </span>
+                                                    </div>
                                                 </div>
-                                            </div>
-                                            <div class="d-flex gap-2 flex-shrink-0">
-                                                <a href="{{ asset($prospect->cover_design_path) }}" class="btn btn-xs btn-outline-success bg-white" target="_blank">
-                                                    <em class="icon ni ni-eye me-1"></em> View Cover
-                                                </a>
-                                                @if($gate1Cleared)
-                                                    <button type="button" class="btn btn-xs btn-outline-secondary bg-white" data-bs-toggle="collapse" data-bs-target="#replace-cover">
-                                                        <em class="icon ni ni-reload me-1"></em> Replace
-                                                    </button>
-                                                @endif
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <a href="{{ asset($prospect->cover_design_path) }}" class="btn btn-sm btn-outline-primary bg-white d-inline-flex align-items-center gap-1 px-3 py-1 shadow-sm" target="_blank" style="min-height: 34px; line-height: 1.4; font-weight: 500;">
+                                                        <em class="icon ni ni-eye fs-6"></em> <span>View Cover</span>
+                                                    </a>
+                                                    @if($gate1Cleared)
+                                                        <button type="button" class="btn btn-sm btn-outline-secondary bg-white d-inline-flex align-items-center gap-1 px-3 py-1 shadow-sm" data-bs-toggle="collapse" data-bs-target="#replace-cover" style="min-height: 34px; line-height: 1.4; font-weight: 500;">
+                                                            <em class="icon ni ni-reload fs-6"></em> <span>Replace</span>
+                                                        </button>
+                                                    @endif
+                                                </div>
                                             </div>
                                         </div>
                                         @if($gate1Cleared)

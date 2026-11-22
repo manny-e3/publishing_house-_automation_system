@@ -23,7 +23,7 @@ class MultiStageFunnelSeeder extends Seeder
 {
     public function run(): void
     {
-        $authorUser = User::where('email', 'author@thecuratedarchive.com')->first();
+        $authorUser = User::where('email', 'author@griotshybrid.com')->orWhere('email', 'author@thecuratedarchive.com')->first();
         $authorId = $authorUser ? $authorUser->id : 1;
 
         // =========================================================================

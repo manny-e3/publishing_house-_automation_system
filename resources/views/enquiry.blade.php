@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manuscript Enquiry & Excerpt Submission - Griots Lounge Publishing</title>
+    <title>Manuscript Enquiry & Excerpt Submission - Griots Hybrid</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -52,7 +52,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-20">
                 <div class="flex items-center space-x-3">
-                    <a href="{{ route('welcome') }}" class="font-serif italic font-bold text-2xl text-brand-dark tracking-tight">Griots Lounge</a>
+                    <a href="{{ route('welcome') }}" class="font-serif italic font-bold text-2xl text-brand-dark tracking-tight">Griots Hybrid</a>
                 </div>
                 
                 <div class="flex items-center space-x-4">
@@ -166,7 +166,7 @@
                                 </div>
                                 <h3 class="text-sm font-bold text-gray-900 mb-1">Traditional Publishing</h3>
                                 <p class="text-[11px] text-gray-500 leading-normal flex-grow">
-                                    100% publisher-funded. Zero cost to author. Griots Lounge covers editing, design, print & marketing with standard advance & royalties. Highly selective.
+                                    100% publisher-funded. Zero cost to author. Griots Hybrid covers editing, design, print & marketing with standard advance & royalties. Highly selective.
                                 </p>
                             </label>
 
@@ -499,7 +499,7 @@
                                     <input type="checkbox" name="marketing_opt_in" value="1" checked
                                            class="w-4 h-4 mt-0.5 text-brand-terracotta border-gray-300 rounded focus:ring-brand-terracotta">
                                     <span class="text-xs text-gray-600">
-                                        I wish to receive literary opportunities, publishing tips, and seasonal catalogue news from Griots Lounge Publishing.
+                                        I wish to receive literary opportunities, publishing tips, and seasonal catalogue news from Griots Hybrid.
                                     </span>
                                 </label>
                             </div>
@@ -547,7 +547,7 @@
                                     <span>Traditional Acquisition Review</span>
                                 </div>
                                 <p class="text-xs text-emerald-950 leading-relaxed">
-                                    Under Traditional Publishing, <strong>no production fees apply</strong>. If accepted, Griots Lounge Publishing funds developmental editing, proofreading, bespoke cover design, typesetting, and print runs.
+                                    Under Traditional Publishing, <strong>no production fees apply</strong>. If accepted, Griots Hybrid funds developmental editing, proofreading, bespoke cover design, typesetting, and print runs.
                                 </p>
                                 <div class="bg-white/80 p-3 rounded text-[11px] text-emerald-950 font-medium space-y-1">
                                     <div>✓ 100% publisher-funded production</div>
@@ -688,17 +688,17 @@
             <div class="text-center max-w-2xl mx-auto mb-10">
                 <span class="text-xs uppercase tracking-widest font-bold text-brand-terracotta block mb-1">Author Resources</span>
                 <h2 class="text-2xl md:text-3xl font-serif font-bold text-gray-900">Frequently Asked Questions</h2>
-                <p class="text-gray-500 text-xs md:text-sm mt-2">Everything you need to know about publishing with Griots Lounge.</p>
+                <p class="text-gray-500 text-xs md:text-sm mt-2">Everything you need to know about publishing with Griots Hybrid.</p>
             </div>
 
             <div class="max-w-3xl mx-auto space-y-3">
                 <div class="bg-white border border-gray-200 rounded p-4">
                     <button type="button" @click="activeFaq = (activeFaq === 1 ? null : 1)" class="w-full flex justify-between items-center text-left font-bold text-sm text-gray-900">
-                        <span>What is the difference between Traditional and Hybrid Publishing at Griots Lounge?</span>
+                        <span>What is the difference between Traditional and Hybrid Publishing at Griots Hybrid?</span>
                         <span class="text-brand-terracotta text-lg" x-text="activeFaq === 1 ? '−' : '+'"></span>
                     </button>
                     <div x-show="activeFaq === 1" x-collapse class="mt-3 text-xs text-gray-600 leading-relaxed border-t pt-3">
-                        Traditional Publishing is 100% publisher-funded where Griots Lounge covers all editing, design, printing, and distribution costs, and compensates the author with an advance and royalties. Hybrid Publishing is a collaborative partnership where the author contributes to subsidized production costs while retaining significantly higher royalties (70–80%) and faster time-to-market.
+                        Traditional Publishing is 100% publisher-funded where Griots Hybrid covers all editing, design, printing, and distribution costs, and compensates the author with an advance and royalties. Hybrid Publishing is a collaborative partnership where the author contributes to subsidized production costs while retaining significantly higher royalties (70–80%) and faster time-to-market.
                     </div>
                 </div>
 
@@ -718,7 +718,7 @@
                         <span class="text-brand-terracotta text-lg" x-text="activeFaq === 3 ? '−' : '+'"></span>
                     </button>
                     <div x-show="activeFaq === 3" x-collapse class="mt-3 text-xs text-gray-600 leading-relaxed border-t pt-3">
-                        Yes, absolutely. Under both our Traditional and Hybrid publishing models, authors retain full legal copyright to their intellectual property. Griots Lounge obtains exclusive publishing and distribution rights for the term agreed in the publishing contract.
+                        Yes, absolutely. Under both our Traditional and Hybrid publishing models, authors retain full legal copyright to their intellectual property. Griots Hybrid obtains exclusive publishing and distribution rights for the term agreed in the publishing contract.
                     </div>
                 </div>
 
@@ -739,8 +739,8 @@
     <!-- Footer -->
     <footer class="mt-auto border-t border-gray-200 py-8 bg-white">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-xs text-gray-500 flex flex-col md:flex-row justify-between items-center gap-4">
-            <span class="font-serif italic text-gray-900 font-bold">Griots Lounge Publishing</span>
-            <span>&copy; {{ date('Y') }} Griots Lounge Publishing (Nigeria & Canada). All Rights Reserved.</span>
+            <span class="font-serif italic text-gray-900 font-bold">Griots Hybrid</span>
+            <span>&copy; {{ date('Y') }} Griots Hybrid (griotshybrid.com). All Rights Reserved.</span>
         </div>
     </footer>
 

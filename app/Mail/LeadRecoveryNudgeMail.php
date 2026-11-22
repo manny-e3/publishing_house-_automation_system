@@ -28,7 +28,7 @@ class LeadRecoveryNudgeMail extends Mailable
         if ($this->tone === 'casual') {
             $subject = "Hey {$firstName}, your story is waiting to be told! 📖 Let's bring it to life";
         } else {
-            $subject = "The Curated Archive — Follow-up on your publishing proposal for '{$this->prospect->book_title}'";
+            $subject = "Griots Hybrid — Follow-up on your publishing proposal for '{$this->prospect->book_title}'";
         }
 
         return new Envelope(

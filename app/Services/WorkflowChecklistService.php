@@ -4,6 +4,10 @@ namespace App\Services;
 
 use App\Models\Prospect;
 use App\Models\AuditLog;
+use App\Models\User;
+use App\Mail\ExecutiveBoardAlertMail;
+use App\Mail\ProductionReadyAuthorMail;
+use App\Mail\ProductionReadyInternalAlert;
 use App\Enums\ManuscriptRating;
 use App\Enums\DesignStatus;
 use App\Enums\PublishingModel;
@@ -149,6 +153,20 @@ class WorkflowChecklistService
                 ],
                 'ip_address' => request()->ip() ?? '127.0.0.1',
             ]);
+
+            // Dispatch Executive Alert Email to Admins & Acquisitions Team
+            try {
+                $targetRoles = ['admin', 'acquisitions', 'acquisition_admin'];
+                $availableRoles = \Spatie\Permission\Models\Role::whereIn('name', $targetRoles)->pluck('name')->toArray();
+                if (!empty($availableRoles)) {
+                    $recipients = User::role($availableRoles)->pluck('email')->unique();
+                    if ($recipients->isNotEmpty()) {
+                        Mail::to($recipients)->send(new ExecutiveBoardAlertMail($prospect, $notes));
+                    }
+                }
+            } catch (\Exception $e) {
+                Log::error('Executive Board Alert Email Failed: ' . $e->getMessage());
+            }
         }
 
         if ($notes) {
@@ -194,6 +212,52 @@ class WorkflowChecklistService
             'percentage' => $percentage,
             'is_complete' => $completedCount === $total,
         ];
+    }
+
+    /**
+     * Handle notifications and handover when Design & Typesetting completes (ready_for_print).
+     */
+    public function handleProductionCompleted(Prospect $prospect): void
+    {
+        $metadata = $prospect->metadata_file ?? [];
+
+        // Prevent duplicate notifications
+        if (!empty($metadata['production_ready_alert_sent'])) {
+            return;
+        }
+
+        $metadata['production_ready_alert_sent'] = now()->toIso8601String();
+        $prospect->metadata_file = $metadata;
+        $prospect->save();
+
+        AuditLog::record('production_completed_handover', $prospect, [
+            'book_title' => $prospect->book_title,
+            'author' => $prospect->name,
+            'status' => 'ready_for_print',
+        ]);
+
+        // 1. Notify the Author
+        try {
+            if (!empty($prospect->email)) {
+                Mail::to($prospect->email)->send(new ProductionReadyAuthorMail($prospect));
+            }
+        } catch (\Exception $e) {
+            Log::error('Production Ready Author Email Failed: ' . $e->getMessage());
+        }
+
+        // 2. Handover Alert to Print, Distribution, Marketing and Admin Teams
+        try {
+            $targetRoles = ['print_distribution', 'logistics', 'marketing', 'admin'];
+            $availableRoles = \Spatie\Permission\Models\Role::whereIn('name', $targetRoles)->pluck('name')->toArray();
+            if (!empty($availableRoles)) {
+                $recipients = User::role($availableRoles)->pluck('email')->unique();
+                if ($recipients->isNotEmpty()) {
+                    Mail::to($recipients)->send(new ProductionReadyInternalAlert($prospect));
+                }
+            }
+        } catch (\Exception $e) {
+            Log::error('Production Ready Internal Handover Alert Failed: ' . $e->getMessage());
+        }
     }
 }
 

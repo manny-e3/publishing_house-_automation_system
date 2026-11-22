@@ -45,7 +45,7 @@ class PaymentGatewaySeeder extends Seeder
                 'config' => [
                     'bank_name' => 'Access Bank',
                     'account_number' => '0123456789',
-                    'account_name' => 'The Curated Archive',
+                    'account_name' => 'Griots Hybrid',
                 ],
                 'is_active' => true
             ],

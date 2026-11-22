@@ -6,9 +6,15 @@ use App\Http\Controllers\Controller;
 use App\Models\Prospect;
 use App\Models\ChannelListing;
 use App\Models\PhysicalInventory;
+use App\Models\User;
+use App\Models\AuditLog;
 use App\Enums\DistributionChannel;
 use App\Enums\WorkflowStatus;
+use App\Mail\ChannelLiveAuthorNotification;
+use App\Mail\ChannelLiveMarketingAlert;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Log;
 
 class DistributionDashboardController extends Controller
 {
@@ -41,9 +47,20 @@ class DistributionDashboardController extends Controller
             ->where('quantity_in_stock', '<=', 20)
             ->get();
 
+        $inventories = PhysicalInventory::with('prospect')->latest()->get();
+
+        // Eligible books for logging warehouse inventory
+        $eligibleBooks = Prospect::whereIn('status', [
+                WorkflowStatus::ReadyForPrint->value,
+                WorkflowStatus::Published->value,
+                'ready_for_print', 'published', 'in_design'
+            ])
+            ->orderBy('book_title')
+            ->get();
+
         $channels = DistributionChannel::cases();
 
-        return view('dashboards.distribution', compact('manuscripts', 'lowStockItems', 'channels'));
+        return view('dashboards.distribution', compact('manuscripts', 'lowStockItems', 'channels', 'inventories', 'eligibleBooks'));
     }
 
     /**
@@ -56,11 +73,13 @@ class DistributionDashboardController extends Controller
             'channel' => 'required|string',
             'is_live' => 'required|boolean',
             'listing_url' => 'nullable|url',
+            'storefront_url' => 'nullable|url',
             'retail_price' => 'nullable|numeric',
         ]);
 
         $channelSlug = $request->channel;
         $isLive = $request->boolean('is_live');
+        $storefrontUrl = $request->listing_url ?? $request->storefront_url;
 
         // =========================================================================
         // Gate 3: Channel Listing Gate
@@ -84,23 +103,101 @@ class DistributionDashboardController extends Controller
             ],
             [
                 'is_live' => $isLive,
-                'listing_url' => $request->listing_url,
-                'retail_price' => $request->retail_price ?? 0.00,
-                'published_at' => $isLive ? now() : null,
+                'storefront_url' => $storefrontUrl,
+                'verified_by_user_id' => auth()->id(),
+                'live_at' => $isLive ? now() : null,
             ]
         );
 
-        \App\Models\AuditLog::record('gate3_channel_updated', $prospect, [
+        AuditLog::record('gate3_channel_updated', $prospect, [
             'channel' => $channelSlug,
             'is_live' => $isLive,
             'book_title' => $prospect->book_title,
+            'storefront_url' => $storefrontUrl,
         ]);
 
-        return redirect()->back()->with('success', "Channel listing for " . ucfirst(str_replace('_', ' ', $channelSlug)) . " updated successfully.");
+        $channelNames = [
+            'amazon_kdp' => 'Amazon KDP',
+            'selar' => 'Selar Storefront',
+            'african_book_collective' => 'African Book Collective (ABC)',
+            'ingram_spark' => 'IngramSpark',
+        ];
+        $formattedChannel = $channelNames[$channelSlug] ?? ucfirst(str_replace('_', ' ', $channelSlug));
+
+        // When a channel is toggled ON (Live), dispatch notifications to Author and Marketing
+        if ($isLive) {
+            // 1. Author Notification
+            if (!empty($prospect->email)) {
+                try {
+                    Mail::to($prospect->email)
+                        ->send(new ChannelLiveAuthorNotification($prospect, $formattedChannel, $storefrontUrl));
+                } catch (\Throwable $e) {
+                    Log::warning("ChannelLiveAuthorNotification failed for {$prospect->email}: " . $e->getMessage());
+                }
+            }
+
+            // 2. Marketing & Sales Team Alert
+            try {
+                $marketingUsers = User::role(['marketing', 'admin'])->get();
+                if ($marketingUsers->isNotEmpty()) {
+                    foreach ($marketingUsers as $marketer) {
+                        if (!empty($marketer->email)) {
+                            Mail::to($marketer->email)
+                                ->send(new ChannelLiveMarketingAlert($prospect, $formattedChannel, $storefrontUrl, auth()->user()));
+                        }
+                    }
+                }
+            } catch (\Throwable $e) {
+                Log::warning("ChannelLiveMarketingAlert failed: " . $e->getMessage());
+            }
+        }
+
+        $actionWord = $isLive ? 'activated as LIVE' : 'deactivated';
+        return redirect()->back()->with('success', "Channel {$formattedChannel} {$actionWord} successfully for {$prospect->book_title}. Notifications dispatched.");
     }
 
     /**
-     * Record or update physical inventory for a manuscript
+     * Log new physical warehouse inventory from the master Tab 2 modal
+     */
+    public function storeInventory(Request $request)
+    {
+        $request->validate([
+            'prospect_id' => 'required|exists:prospects,id',
+            'format' => 'required|string|in:paperback,hardcover',
+            'quantity_ordered' => 'required|integer|min:1',
+            'quantity_in_stock' => 'required|integer|min:0',
+            'warehouse_location' => 'required|string|max:150',
+            'reorder_threshold' => 'nullable|integer|min:1',
+        ]);
+
+        $prospect = Prospect::findOrFail($request->prospect_id);
+        $format = $request->input('format', 'paperback');
+
+        PhysicalInventory::updateOrCreate(
+            [
+                'prospect_id' => $prospect->id,
+                'format' => $format,
+            ],
+            [
+                'quantity_ordered' => $request->quantity_ordered,
+                'quantity_in_stock' => $request->quantity_in_stock,
+                'warehouse_location' => $request->warehouse_location,
+                'reorder_threshold' => $request->input('reorder_threshold', 20),
+            ]
+        );
+
+        AuditLog::record('warehouse_inventory_logged', $prospect, [
+            'format' => $format,
+            'quantity_in_stock' => $request->quantity_in_stock,
+            'warehouse_location' => $request->warehouse_location,
+        ]);
+
+        return redirect(route('dashboard.distribution.index') . '#tab-warehouse-inventory')
+            ->with('success', "Warehouse batch recorded for {$prospect->book_title} (" . ucfirst($format) . "): {$request->quantity_in_stock} copies stored at {$request->warehouse_location}.");
+    }
+
+    /**
+     * Record or update physical inventory for a specific manuscript
      */
     public function addInventory(Request $request, Prospect $prospect)
     {
@@ -108,7 +205,8 @@ class DistributionDashboardController extends Controller
             'format' => 'nullable|string|in:paperback,hardcover',
             'quantity_ordered' => 'required|integer|min:1',
             'quantity_in_stock' => 'required|integer|min:0',
-            'warehouse_location' => 'required|string|max:100',
+            'warehouse_location' => 'required|string|max:150',
+            'reorder_threshold' => 'nullable|integer|min:1',
         ]);
 
         $format = $request->input('format', 'paperback');
@@ -122,11 +220,18 @@ class DistributionDashboardController extends Controller
                 'quantity_ordered' => $request->quantity_ordered,
                 'quantity_in_stock' => $request->quantity_in_stock,
                 'warehouse_location' => $request->warehouse_location,
-                'reorder_threshold' => 20,
+                'reorder_threshold' => $request->input('reorder_threshold', 20),
             ]
         );
 
-        return redirect()->back()->with('success', "Inventory for {$prospect->book_title} ({$format}) updated ({$request->quantity_in_stock} copies in stock).");
+        AuditLog::record('warehouse_inventory_updated', $prospect, [
+            'format' => $format,
+            'quantity_in_stock' => $request->quantity_in_stock,
+            'warehouse_location' => $request->warehouse_location,
+        ]);
+
+        return redirect(route('dashboard.distribution.index') . '#tab-warehouse-inventory')
+            ->with('success', "Inventory for {$prospect->book_title} (" . ucfirst($format) . ") updated: {$request->quantity_in_stock} copies in stock.");
     }
 
     /**

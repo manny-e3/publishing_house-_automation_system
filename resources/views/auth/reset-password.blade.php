@@ -1,6 +1,6 @@
 @extends('layouts.admin-auth')
 
-@section('title', 'Reset Password - Griots Lounge Publishing')
+@section('title', 'Reset Password - Griots Hybrid')
 
 @section('content')
 <style>
@@ -12,8 +12,8 @@
     <!-- Visual Side -->
     <div class="auth-split-visual">
         <div class="auth-split-content">
-            <span class="badge bg-white-10 text-white text-uppercase tracking-widest fs-11px mb-3">Pan-African Literary House &bull; Est. 2012</span>
-            <h1 class="brand-logo-text font-serif text-white">Griots Lounge</h1>
+            <span class="badge bg-white-10 text-white text-uppercase tracking-widest fs-11px mb-3">Hybrid Publishing House &bull; Est. 2012</span>
+            <h1 class="brand-logo-text font-serif text-white">Griots Hybrid</h1>
             <p class="fs-18px italic font-serif mb-4 text-white-50">"Preserving narratives, celebrating culture, amplifying diverse stories."</p>
             <div style="width: 48px; height: 4px; background: #96BBA4; border-radius: 2px;"></div>
         </div>
@@ -54,21 +54,18 @@
                     <button class="close" data-bs-dismiss="alert"></button>
                 </div>
             @endif
+
+            @if($errors->has('email'))
+                <div class="alert alert-danger alert-icon alert-dismissible bg-danger-dim border-0 mb-4 mt-3">
+                    <em class="icon ni ni-cross-circle"></em> {{ $errors->first('email') }}
+                    <button class="close" data-bs-dismiss="alert"></button>
+                </div>
+            @endif
             
             <form action="{{ route('password.update') }}" method="POST" class="mt-4">
                 @csrf
                 <input type="hidden" name="token" value="{{ $token ?? $request->route('token') }}">
-
-                <div class="form-group mb-4">
-                    <label class="form-label">Email Address</label>
-                    <div class="form-control-wrap">
-                        <div class="form-icon form-icon-right">
-                            <em class="icon ni ni-mail"></em>
-                        </div>
-                        <input type="email" name="email" class="form-control form-control-lg" placeholder="Enter your email" value="{{ old('email', $email ?? $request->email ?? request('email')) }}" required>
-                    </div>
-                    @error('email') <span class="text-danger mt-1 d-block fs-12px">{{ $message }}</span> @enderror
-                </div>
+                <input type="hidden" name="email" value="{{ old('email', $email ?? $request->email ?? request('email')) }}">
 
                 <div class="form-group mb-4">
                     <label class="form-label">New Password</label>
@@ -113,7 +110,7 @@
 
             <div class="text-center">
                 <p class="fs-14px">Remember your credentials? <a href="{{ route('login') }}" class="link link-primary fw-bold">Return to Sign In</a></p>
-                <p class="fs-12px text-soft mt-4">&copy; {{ date('Y') }} Griots Lounge Publishing (Nigeria & Canada).</p>
+                <p class="fs-12px text-soft mt-4">&copy; {{ date('Y') }} Griots Hybrid (griotshybrid.com). All rights reserved.</p>
             </div>
         </div>
     </div>

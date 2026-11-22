@@ -11,5 +11,5 @@
         <li>Cover Design: We will reach out to discuss your cover concepts shortly.</li>
     </ul>
     <p>You can track your project's live progress anytime via your Author Dashboard.</p>
-    <p>Cheers to a great book!<br>The Curated Archive Team</p>
+    <p>Cheers to a great book!<br><strong>Griots Hybrid Team</strong></p>
 @endsection

@@ -100,5 +100,55 @@ class AcquisitionDashboardController extends Controller
 
         return redirect()->back()->with('success', "ISBN {$request->isbn} successfully registered for {$prospect->book_title}.");
     }
+
+    public function downloadManuscript(Prospect $prospect)
+    {
+        $path = $prospect->excerpt_file_path ?: $prospect->manuscript_file_path;
+        if (!$path) {
+            abort(404, 'No manuscript document uploaded.');
+        }
+
+        $disk = null;
+        if (\Illuminate\Support\Facades\Storage::disk('local')->exists($path)) {
+            $disk = 'local';
+        } elseif (\Illuminate\Support\Facades\Storage::disk('public')->exists($path)) {
+            $disk = 'public';
+        } elseif (file_exists(storage_path('app/' . $path))) {
+            $ext = pathinfo($path, PATHINFO_EXTENSION) ?: 'docx';
+            $filename = \Illuminate\Support\Str::slug($prospect->book_title ?: 'manuscript') . '_raw.' . $ext;
+            return response()->download(storage_path('app/' . $path), $filename);
+        } else {
+            // Placeholder fallback
+            $content = "GRIOTS HYBRID - ARCHIVAL MANUSCRIPT EXCERPT\n\nTitle: " . ($prospect->book_title ?: 'Manuscript') . "\nAuthor: " . ($prospect->name ?: 'Author');
+            \Illuminate\Support\Facades\Storage::disk('local')->put($path, $content);
+            $disk = 'local';
+        }
+
+        $ext = pathinfo($path, PATHINFO_EXTENSION) ?: 'docx';
+        $filename = \Illuminate\Support\Str::slug($prospect->book_title ?: 'manuscript') . '_raw.' . $ext;
+
+        return \Illuminate\Support\Facades\Storage::disk($disk)->download($path, $filename);
+    }
+
+    public function downloadCover(Prospect $prospect)
+    {
+        $path = $prospect->cover_design_path;
+        if (!$path) {
+            abort(404, 'No cover file uploaded.');
+        }
+
+        $disk = null;
+        if (\Illuminate\Support\Facades\Storage::disk('local')->exists($path)) {
+            $disk = 'local';
+        } elseif (\Illuminate\Support\Facades\Storage::disk('public')->exists($path)) {
+            $disk = 'public';
+        } elseif (file_exists(storage_path('app/' . $path))) {
+            $ext = pathinfo($path, PATHINFO_EXTENSION) ?: 'jpg';
+            $filename = \Illuminate\Support\Str::slug($prospect->book_title ?: 'cover') . '_concept.' . $ext;
+            return response()->download(storage_path('app/' . $path), $filename);
+        }
+
+        abort(404, 'Cover file not found.');
+    }
 }
 

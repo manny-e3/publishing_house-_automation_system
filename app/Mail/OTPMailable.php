@@ -29,7 +29,7 @@ class OTPMailable extends Mailable
                         ->with(['body' => $body]);
         }
 
-        return $this->subject('Verify Your Login - The Curated Archive')
+        return $this->subject('Verify Your Login - Griots Hybrid')
                     ->view('emails.otp');
     }
 }

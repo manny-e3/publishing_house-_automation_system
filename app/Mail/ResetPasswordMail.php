@@ -41,7 +41,7 @@ class ResetPasswordMail extends Mailable
                         ->with(['body' => $body]);
         }
 
-        return $this->subject('Reset Your Password - The Curated Archive')
+        return $this->subject('Reset Your Password - Griots Hybrid')
                     ->view('emails.reset_password')
                     ->with([
                         'user' => $this->user,

@@ -46,17 +46,28 @@
                                             @enderror
                                         </div>
                                     </div>
-                                    <div class="col-md-6">
+                                    <div class="col-12">
                                         <div class="form-group">
-                                            <label class="form-label">Assigned Role</label>
-                                            <div class="form-control-wrap">
-                                                <select name="role" class="form-select js-select2" required>
+                                            <label class="form-label d-flex justify-content-between align-items-center">
+                                                <span>Assigned Roles <span class="text-danger">*</span></span>
+                                                <span class="fs-12px text-soft">Select one or more roles</span>
+                                            </label>
+                                            <div class="card card-bordered bg-lighter p-3">
+                                                <div class="row g-3">
                                                     @foreach($roles as $role)
-                                                        <option value="{{ $role->name }}" {{ (old('role') ?? ($user->roles->first()->name ?? '')) == $role->name ? 'selected' : '' }}>{{ ucfirst($role->name) }}</option>
+                                                    <div class="col-sm-6 col-md-4">
+                                                        <div class="custom-control custom-checkbox">
+                                                            <input type="checkbox" name="roles[]" value="{{ $role->name }}" class="custom-control-input" id="role_{{ $role->id }}" 
+                                                                {{ in_array($role->name, old('roles', $userRoles ?? $user->roles->pluck('name')->toArray())) ? 'checked' : '' }}>
+                                                            <label class="custom-control-label fw-bold text-capitalize" for="role_{{ $role->id }}">
+                                                                {{ str_replace('_', ' ', $role->name) }}
+                                                            </label>
+                                                        </div>
+                                                    </div>
                                                     @endforeach
-                                                </select>
+                                                </div>
                                             </div>
-                                            @error('role')
+                                            @error('roles')
                                                 <div class="text-danger small mt-1">{{ $message }}</div>
                                             @enderror
                                         </div>

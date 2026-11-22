@@ -167,8 +167,8 @@
                         <hr>
 
                         <h6 class="title mb-2">Raw Manuscript File</h6>
-                        @if($prospect->manuscript_file_path)
-                            <a href="{{ asset('storage/' . $prospect->manuscript_file_path) }}" class="btn btn-outline-primary w-100" target="_blank">
+                        @if($prospect->manuscript_file_path || $prospect->excerpt_file_path)
+                            <a href="{{ route('dashboard.acquisition.download_manuscript', $prospect->id) }}" class="btn btn-outline-primary w-100" target="_blank">
                                 <em class="icon ni ni-download"></em> Download Raw Manuscript
                             </a>
                         @else

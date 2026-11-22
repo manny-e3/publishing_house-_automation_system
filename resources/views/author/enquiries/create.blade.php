@@ -334,7 +334,7 @@
                                         
                                         <div class="p-8 max-h-[400px] overflow-y-auto bg-gray-50 text-sm text-gray-600 leading-relaxed space-y-4">
                                             <p class="font-bold text-gray-900">Please read the following terms carefully:</p>
-                                            <p><strong>1. Confidentiality:</strong> The Curated Archive acknowledges that the manuscript submitted is the intellectual property of the Author and is confidential. We will not reproduce, distribute, or disclose the contents to third parties without explicit consent, except for internal evaluation.</p>
+                                            <p><strong>1. Confidentiality:</strong> Griots Hybrid acknowledges that the manuscript submitted is the intellectual property of the Author and is confidential. We will not reproduce, distribute, or disclose the contents to third parties without explicit consent, except for internal evaluation.</p>
                                             <p><strong>2. Evaluation Purpose:</strong> The manuscript is submitted solely for the purpose of evaluation by our editorial team. This submission does not constitute a guarantee of publication. A separate Publishing Agreement will be issued upon acceptance.</p>
                                             <p><strong>3. Warranty:</strong> The Author warrants that they are the sole owner of the work and that it does not infringe upon any existing copyright or legal rights of others.</p>
                                             <p><strong>4. Data Usage:</strong> You consent to the storage of your contact information for the purpose of communicating about this submission.</p>

@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <title>@yield('title', 'Staff Console') | Griots Lounge Publishing</title>
+    <title>@yield('title', 'Staff Console') | Griots Hybrid</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&family=Jost:ital,wght@0,300..700;1,300..700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -22,7 +22,7 @@
                 <div class="nk-sidebar-element nk-sidebar-head">
                     <div class="nk-sidebar-brand">
                         <a href="{{ route('admin.dashboard') }}" class="logo-link nk-sidebar-logo">
-                            <span class="text-white font-bold" style="font-size:1.35rem; font-family: 'EB Garamond', Georgia, serif; letter-spacing: -0.01em;">Griots Lounge</span>
+                            <span class="text-white font-bold" style="font-size:1.35rem; font-family: 'EB Garamond', Georgia, serif; letter-spacing: -0.01em;">Griots Hybrid</span>
                         </a>
                     </div>
                     <div class="nk-menu-trigger ms-auto me-n2">
@@ -218,7 +218,7 @@
                             </div>
                             <div class="nk-header-brand d-xl-none">
                                 <a href="{{ route('admin.dashboard') }}" class="logo-link">
-                                    <span class="font-bold text-lg font-serif">Griots Lounge</span>
+                                    <span class="font-bold text-lg font-serif">Griots Hybrid</span>
                                 </a>
                             </div>
                             <div class="nk-header-tools">
@@ -230,8 +230,8 @@
                                                     <span>{{ substr(Auth::user()->name ?? 'AD', 0, 2) }}</span>
                                                 </div>
                                                 <div class="user-info d-none d-md-block">
-                                                    <div class="user-status text-capitalize">{{ Auth::user()->roles->first()->name ?? 'User' }}</div>
-                                                    <div class="user-name dropdown-indicator">{{ Auth::user()->name }}</div>
+                                                    <div class="user-status text-capitalize">{{ Auth::user()?->roles?->pluck('name')->map(fn($r) => ucfirst(str_replace('_', ' ', $r)))->take(2)->join(', ') ?: 'Staff' }}</div>
+                                                    <div class="user-name dropdown-indicator">{{ Auth::user()->name ?? 'Administrator' }}</div>
                                                 </div>
                                             </div>
                                         </a>
@@ -242,8 +242,8 @@
                                                         <span>{{ substr(Auth::user()->name ?? 'AD', 0, 2) }}</span>
                                                     </div>
                                                     <div class="user-info">
-                                                        <span class="lead-text">{{ Auth::user()->name }}</span>
-                                                        <span class="sub-text">{{ Auth::user()->email }}</span>
+                                                        <span class="lead-text">{{ Auth::user()->name ?? 'Administrator' }}</span>
+                                                        <span class="sub-text">{{ Auth::user()->email ?? 'admin@griotslounge.ca' }}</span>
                                                     </div>
                                                 </div>
                                             </div>
@@ -276,7 +276,7 @@
                 <div class="nk-footer">
                     <div class="container-fluid">
                         <div class="nk-footer-wrap">
-                            <div class="nk-footer-copyright"> &copy; {{ date('Y') }} Griots Lounge Publishing (Nigeria & Canada).</div>
+                            <div class="nk-footer-copyright"> &copy; {{ date('Y') }} Griots Hybrid (griotshybrid.com). All rights reserved.</div>
                         </div>
                     </div>
                 </div>

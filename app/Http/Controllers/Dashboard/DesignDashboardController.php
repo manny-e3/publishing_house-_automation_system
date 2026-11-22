@@ -97,6 +97,10 @@ class DesignDashboardController extends Controller
 
         $prospect->save();
 
+        if ($prospect->status === WorkflowStatus::ReadyForPrint->value) {
+            $this->checklistService->handleProductionCompleted($prospect);
+        }
+
         \App\Models\AuditLog::record('design_asset_uploaded', $prospect, [
             'asset_type' => $assetType,
             'book_title' => $prospect->book_title,
@@ -163,6 +167,10 @@ class DesignDashboardController extends Controller
         }
 
         $prospect->save();
+
+        if ($prospect->status === WorkflowStatus::ReadyForPrint->value) {
+            $this->checklistService->handleProductionCompleted($prospect);
+        }
 
         return redirect()->back()->with('success', 'Design phase successfully updated to ' . ucfirst(str_replace('_', ' ', $request->design_phase)) . '.');
     }

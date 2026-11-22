@@ -21,12 +21,47 @@ class ContractController extends Controller
     public function show(Contract $contract)
     {
         $prospect = $contract->prospect ?? $contract->project->prospect;
+        $user = auth()->user();
 
-        if ($prospect->email !== auth()->user()->email) {
+        if ($prospect && $prospect->email !== $user->email && $prospect->user_id !== $user->id) {
             abort(403, 'Unauthorized access to this contract.');
         }
 
         return view('author.contracts.show', compact('contract'));
+    }
+
+    /**
+     * Download the contract PDF.
+     */
+    public function download(Contract $contract)
+    {
+        $prospect = $contract->prospect ?? $contract->project->prospect;
+        $user = auth()->user();
+
+        if ($prospect && $prospect->email !== $user->email && $prospect->user_id !== $user->id) {
+            abort(403, 'Unauthorized access to this contract.');
+        }
+
+        $path = $contract->document_path;
+        if (!$path) {
+            return redirect()->back()->with('error', 'Contract document has not been generated yet.');
+        }
+
+        $filename = 'Publishing_Agreement_' . ($contract->project_id ?: $contract->id) . '.pdf';
+
+        if (\Illuminate\Support\Facades\Storage::disk('local')->exists($path)) {
+            return \Illuminate\Support\Facades\Storage::disk('local')->download($path, $filename);
+        }
+
+        if (\Illuminate\Support\Facades\Storage::disk('public')->exists($path)) {
+            return \Illuminate\Support\Facades\Storage::disk('public')->download($path, $filename);
+        }
+
+        if (file_exists(storage_path('app/' . $path))) {
+            return response()->download(storage_path('app/' . $path), $filename);
+        }
+
+        return redirect()->back()->with('error', 'Contract PDF file could not be located.');
     }
 
     /**

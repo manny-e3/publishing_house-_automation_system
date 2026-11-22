@@ -50,8 +50,23 @@ class InvoiceController extends Controller
     {
         $prospect = Prospect::findOrFail($request->prospect_id);
         $gateways = PaymentGateway::where('is_active', true)->get();
-        $minDeposit = Setting::where('key', 'min_deposit_percentage')->first()->value ?? 40;
-        return view('admin.invoices.create', compact('prospect', 'gateways', 'minDeposit'));
+        $currency = strtoupper($prospect->currency ?: 'NGN');
+
+        // Filter payment options based on currency compatibility:
+        // Naira (NGN) invoices cannot be paid using Stripe; USD invoices use Stripe/wire
+        if ($currency === 'USD') {
+            $gateways = $gateways->filter(fn($gw) => in_array($gw->slug, ['stripe', 'bank_transfer', 'wire_transfer']));
+        } else {
+            // NGN / Naira: Stripe is excluded
+            $gateways = $gateways->filter(fn($gw) => $gw->slug !== 'stripe');
+        }
+
+        $minDepositRaw = Setting::where('key', 'min_deposit_percentage')->first()->value ?? 40;
+        $minDeposit = (int) $minDepositRaw;
+        if ($minDeposit <= 0 || $minDeposit > 100) {
+            $minDeposit = 40;
+        }
+        return view('admin.invoices.create', compact('prospect', 'gateways', 'minDeposit', 'currency'));
     }
 
     public function show(Invoice $invoice)

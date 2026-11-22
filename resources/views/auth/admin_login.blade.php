@@ -1,6 +1,6 @@
 @extends('layouts.admin-auth')
 
-@section('title', 'Staff Sign In - Griots Lounge Publishing')
+@section('title', 'Staff Sign In - Griots Hybrid')
 
 @section('content')
 <div class="auth-split-wrapper">
@@ -8,7 +8,7 @@
     <div class="auth-split-visual">
         <div class="auth-split-content">
             <span class="badge bg-white-10 text-white text-uppercase tracking-widest fs-11px mb-3">Staff & Management Gateway</span>
-            <h1 class="brand-logo-text font-serif text-white">Griots Lounge</h1>
+            <h1 class="brand-logo-text font-serif text-white">Griots Hybrid</h1>
             <p class="fs-18px italic font-serif mb-4 text-white-50">"Editorial Excellence, Design Innovation & Production Integrity."</p>
             <div style="width: 48px; height: 4px; background: #96BBA4; border-radius: 2px;"></div>
         </div>
@@ -54,7 +54,7 @@
                         <div class="form-icon form-icon-right">
                             <em class="icon ni ni-mail"></em>
                         </div>
-                        <input type="email" name="email" class="form-control form-control-lg" placeholder="staff@griotslounge.com" value="{{ old('email') }}" required autofocus>
+                        <input type="email" name="email" class="form-control form-control-lg" placeholder="staff@griotshybrid.com" value="{{ old('email') }}" required autofocus>
                     </div>
                     @error('email') <span class="text-danger mt-1 d-block fs-12px">{{ $message }}</span> @enderror
                 </div>

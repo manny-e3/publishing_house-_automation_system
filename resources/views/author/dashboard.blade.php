@@ -4,6 +4,59 @@
 
 @section('content')
 <div class="max-w-6xl mx-auto">
+    {{-- High-Priority Alert: Pending Invoice Notification at the Top of the Page --}}
+    @if(isset($pendingInvoices) && $pendingInvoices->isNotEmpty())
+        @foreach($pendingInvoices as $pendingInvoice)
+            @php
+                $outstanding = $pendingInvoice->amount - ($pendingInvoice->total_paid ?? 0);
+                $depositPercent = $pendingInvoice->min_deposit_percentage ?? 100;
+                $minDeposit = ($pendingInvoice->amount * $depositPercent) / 100;
+            @endphp
+            <div class="mb-8 rounded-sm bg-gradient-to-r from-[#00241C] via-[#00382B] to-[#014234] text-white p-6 md:p-7 shadow-lg border-l-4 border-amber-400 relative overflow-hidden">
+                <div class="absolute -right-10 -top-10 w-48 h-48 bg-white/5 rounded-full blur-2xl pointer-events-none"></div>
+                <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 relative z-10">
+                    <div class="flex items-start space-x-4">
+                        <div class="p-3 bg-amber-400/20 rounded-sm border border-amber-400/30 text-amber-300 flex-shrink-0 mt-0.5">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                                <span class="px-2.5 py-0.5 text-[10px] font-bold tracking-widest uppercase bg-amber-400 text-navy-950 rounded-full flex items-center">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-navy-950 mr-1.5 animate-pulse"></span>
+                                    ACTION REQUIRED
+                                </span>
+                                <span class="text-xs text-emerald-200 font-mono">Invoice #{{ $pendingInvoice->invoice_number }}</span>
+                            </div>
+                            <h2 class="text-xl md:text-2xl font-serif font-bold text-white mb-1">
+                                Pending Publication Invoice for &ldquo;{{ $pendingInvoice->prospect?->book_title ?: 'Your Manuscript' }}&rdquo;
+                            </h2>
+                            <p class="text-emerald-100/90 text-sm leading-relaxed max-w-2xl">
+                                An outstanding balance of <span class="font-bold text-white">{{ $pendingInvoice->currency_symbol }}{{ number_format($outstanding, 2) }}</span> is pending.
+                                @if($depositPercent < 100)
+                                    You can activate your editorial and production schedule immediately with a <span class="text-amber-200 font-bold">{{ $depositPercent }}% minimum deposit ({{ $pendingInvoice->currency_symbol }}{{ number_format($minDeposit, 2) }})</span>.
+                                @else
+                                    Complete payment to begin your editorial and production schedule.
+                                @endif
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex flex-wrap items-center gap-3 w-full lg:w-auto flex-shrink-0">
+                        <a href="{{ route('payments.checkout', $pendingInvoice->id) }}" class="inline-flex items-center justify-center px-6 py-3.5 bg-amber-400 hover:bg-amber-300 text-navy-950 font-bold text-xs uppercase tracking-widest rounded-sm transition-all shadow-md hover:shadow-lg w-full sm:w-auto">
+                            <span>Proceed to Payment</span>
+                            <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                        </a>
+                        <a href="{{ route('author.invoices') }}" class="inline-flex items-center justify-center px-4 py-3.5 bg-white/10 hover:bg-white/20 text-white font-medium text-xs tracking-wider rounded-sm transition-colors w-full sm:w-auto border border-white/10">
+                            View Invoices
+                        </a>
+                    </div>
+                </div>
+            </div>
+        @endforeach
+    @endif
+
     <div class="mb-12">
         @php
             $hour = now()->hour;

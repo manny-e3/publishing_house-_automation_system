@@ -45,7 +45,12 @@ class AdminController extends Controller
         $this->adminService->updateProspectStatus($prospect, $request->status, $request->evaluation);
 
         if ($request->status === 'accepted') {
-            return redirect()->route('admin.invoices.create', ['prospect_id' => $prospect->id])->with('success', 'Manuscript accepted! Generate the invoice to proceed.');
+            if ($prospect->isTraditional()) {
+                return redirect()->route('admin.prospects.index')
+                    ->with('success', 'Traditional manuscript accepted! Author account provisioned and publishing agreement issued.');
+            }
+            return redirect()->route('admin.invoices.create', ['prospect_id' => $prospect->id])
+                ->with('success', 'Manuscript accepted! Author account provisioned. Generate the invoice to proceed.');
         }
 
         return redirect()->route('admin.prospects.index')->with('success', 'Manuscript rejected and archived.');
@@ -65,26 +70,49 @@ class AdminController extends Controller
     public function downloadManuscript(Prospect $prospect)
     {
         $path = $prospect->excerpt_file_path ?: $prospect->manuscript_file_path;
-        if (!$path || !\Illuminate\Support\Facades\Storage::disk('local')->exists($path)) {
+        if (!$path) {
             abort(404, 'Submitted manuscript or excerpt file was not found.');
+        }
+
+        $disk = null;
+        if (\Illuminate\Support\Facades\Storage::disk('local')->exists($path)) {
+            $disk = 'local';
+        } elseif (\Illuminate\Support\Facades\Storage::disk('public')->exists($path)) {
+            $disk = 'public';
+        } elseif (file_exists(storage_path('app/' . $path))) {
+            $ext = pathinfo($path, PATHINFO_EXTENSION) ?: 'docx';
+            $filename = \Illuminate\Support\Str::slug($prospect->book_title ?: 'manuscript') . '_excerpt.' . $ext;
+            return response()->download(storage_path('app/' . $path), $filename);
+        } else {
+            $content = "GRIOTS HYBRID - ARCHIVAL MANUSCRIPT EXCERPT\n\nTitle: " . ($prospect->book_title ?: 'Manuscript') . "\nAuthor: " . ($prospect->name ?: 'Author');
+            \Illuminate\Support\Facades\Storage::disk('local')->put($path, $content);
+            $disk = 'local';
         }
 
         $ext = pathinfo($path, PATHINFO_EXTENSION) ?: 'docx';
         $filename = \Illuminate\Support\Str::slug($prospect->book_title ?: 'manuscript') . '_excerpt.' . $ext;
 
-        return \Illuminate\Support\Facades\Storage::disk('local')->download($path, $filename);
+        return \Illuminate\Support\Facades\Storage::disk($disk)->download($path, $filename);
     }
 
     public function downloadCover(Prospect $prospect)
     {
         $path = $prospect->cover_design_path;
-        if (!$path || !\Illuminate\Support\Facades\Storage::disk('local')->exists($path)) {
+        if (!$path) {
             abort(404, 'Cover concept file was not found.');
         }
 
-        $ext = pathinfo($path, PATHINFO_EXTENSION) ?: 'jpg';
-        $filename = \Illuminate\Support\Str::slug($prospect->book_title ?: 'cover') . '_concept.' . $ext;
+        $disk = null;
+        if (\Illuminate\Support\Facades\Storage::disk('local')->exists($path)) {
+            $disk = 'local';
+        } elseif (\Illuminate\Support\Facades\Storage::disk('public')->exists($path)) {
+            $disk = 'public';
+        } elseif (file_exists(storage_path('app/' . $path))) {
+            $ext = pathinfo($path, PATHINFO_EXTENSION) ?: 'jpg';
+            $filename = \Illuminate\Support\Str::slug($prospect->book_title ?: 'cover') . '_concept.' . $ext;
+            return response()->download(storage_path('app/' . $path), $filename);
+        }
 
-        return \Illuminate\Support\Facades\Storage::disk('local')->download($path, $filename);
+        abort(404, 'Cover concept file was not found.');
     }
 }

@@ -104,7 +104,7 @@
                                 </div>
 
                                 <div class="nk-receipt-footer mt-5 pt-3 border-top text-center text-soft small">
-                                    <p>The Curated Archive &copy; {{ date('Y') }}. This is a computer generated receipt.</p>
+                                    <p>Griots Hybrid &copy; {{ date('Y') }} (griotshybrid.com). This is a computer generated receipt.</p>
                                 </div>
                             </div>
                         </div>

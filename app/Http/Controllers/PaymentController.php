@@ -20,7 +20,17 @@ class PaymentController extends Controller
 
     public function showCheckout(Invoice $invoice)
     {
+        $currency = strtoupper($invoice->currency ?: 'NGN');
         $gateways = PaymentGateway::where('is_active', true)->get();
+
+        // Currency-aware gateway filtering: Naira cannot use Stripe; USD uses Stripe/wire
+        if ($currency === 'USD') {
+            $gateways = $gateways->filter(fn($gw) => in_array($gw->slug, ['stripe', 'bank_transfer', 'wire_transfer']));
+        } else {
+            // NGN / Naira: Stripe cannot process Naira payments
+            $gateways = $gateways->filter(fn($gw) => $gw->slug !== 'stripe');
+        }
+
         return view('payments.checkout', compact('invoice', 'gateways'));
     }
 

@@ -69,14 +69,7 @@ class AuthorPortalController extends Controller
 
         if ($activeProspect) {
             $status = $activeProspect->status?->value ?? $activeProspect->status;
-            $currentStep = match ($status) {
-                'lead_captured', 'submitted', WorkflowStatus::LeadCaptured->value, WorkflowStatus::Submitted->value => 1,
-                'under_review', 'in_editing', WorkflowStatus::UnderReview->value, WorkflowStatus::InEditing->value => 2,
-                'in_design', WorkflowStatus::InDesign->value => 3,
-                'ready_for_print', WorkflowStatus::ReadyForPrint->value => 4,
-                'published', WorkflowStatus::Published->value => 5,
-                default => 1,
-            };
+            $currentStep = $this->calculateCurrentStep($activeProspect);
 
             $metadata = $activeProspect->metadata_file ?? [];
             $isGate4Cleared = !empty($metadata['distribution_validated']) || $status === WorkflowStatus::Published->value;
@@ -96,20 +89,49 @@ class AuthorPortalController extends Controller
 
         // Determine current 5-stage stepper step
         $status = $prospect->status?->value ?? $prospect->status;
-        $currentStep = match ($status) {
-            'lead_captured', 'submitted', WorkflowStatus::LeadCaptured->value, WorkflowStatus::Submitted->value => 1,
-            'under_review', 'in_editing', WorkflowStatus::UnderReview->value, WorkflowStatus::InEditing->value => 2,
-            'in_design', WorkflowStatus::InDesign->value => 3,
-            'ready_for_print', WorkflowStatus::ReadyForPrint->value => 4,
-            'published', WorkflowStatus::Published->value => 5,
-            default => 1,
-        };
+        $currentStep = $this->calculateCurrentStep($prospect);
 
         // Gate 4: Check if downloads are unlocked
         $metadata = $prospect->metadata_file ?? [];
         $isGate4Cleared = !empty($metadata['distribution_validated']) || $status === WorkflowStatus::Published->value;
 
         return view('dashboards.author_tracking', compact('prospect', 'currentStep', 'isGate4Cleared'));
+    }
+
+    /**
+     * Map a prospect or its active project to the 5-stage publishing roadmap.
+     */
+    public function calculateCurrentStep(Prospect $prospect): int
+    {
+        $status = $prospect->status?->value ?? $prospect->status;
+        $prospect->loadMissing('project');
+        $project = $prospect->project;
+
+        // 1. If an active project exists, evaluate from project stage
+        if ($project) {
+            $stage = $project->current_stage;
+            if (in_array($stage, ['distribution', 'sales_promotion', 'reviews']) || $status === 'published' || $status === WorkflowStatus::Published->value) {
+                return 5; // Global Release
+            }
+            if (in_array($stage, ['printing']) || $status === 'ready_for_print' || $status === WorkflowStatus::ReadyForPrint->value) {
+                return 4; // Master Compilation & Print
+            }
+            if (in_array($stage, ['book_cover_isbn', 'formatting', 'dummy_review']) || $status === 'in_design' || $status === WorkflowStatus::InDesign->value) {
+                return 3; // Design Studio
+            }
+            // project_recording, manuscript_review, editing, or project_active
+            return 2; // Editorial Review
+        }
+
+        // 2. Pre-project workflow status mapping
+        return match ($status) {
+            'published', WorkflowStatus::Published->value => 5,
+            'ready_for_print', WorkflowStatus::ReadyForPrint->value => 4,
+            'in_design', WorkflowStatus::InDesign->value => 3,
+            'in_editing', WorkflowStatus::InEditing->value, 'under_review', WorkflowStatus::UnderReview->value => 2,
+            'accepted', 'contract_pending', 'project_active' => 2,
+            default => 1,
+        };
     }
 
     public function postFeedback(Request $request, Prospect $prospect)

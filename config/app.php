@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'name' => env('APP_NAME'),
+    'name' => env('APP_NAME', 'Griots Hybrid'),
     'url' => env('APP_URL'),
     'asset_url' => env('ASSET_URL'),
 

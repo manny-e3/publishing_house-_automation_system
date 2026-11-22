@@ -32,10 +32,15 @@ class UserController extends Controller
 
     public function store(Request $request)
     {
+        // Support roles array or fallback for single role input
+        $roles = $request->input('roles', $request->has('role') ? (array)$request->input('role') : []);
+        $request->merge(['roles' => $roles]);
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
-            'role' => ['required', 'exists:roles,name'],
+            'roles' => ['required', 'array', 'min:1'],
+            'roles.*' => ['exists:roles,name'],
         ]);
 
         $user = $this->userService->createUser($data);
@@ -43,24 +48,30 @@ class UserController extends Controller
         AuditLog::record('user_created', $user, [
             'name' => $data['name'],
             'email' => $data['email'],
-            'role' => $data['role'],
+            'roles' => $data['roles'],
         ]);
 
-        return redirect()->route('admin.users.index')->with('success', 'User created successfully and login details sent.');
+        return redirect()->route('admin.users.index')->with('success', 'User created successfully with assigned roles and login details sent.');
     }
 
     public function edit(User $user)
     {
         $roles = Role::all();
-        return view('admin.users.edit', compact('user', 'roles'));
+        $userRoles = $user->roles->pluck('name')->toArray();
+        return view('admin.users.edit', compact('user', 'roles', 'userRoles'));
     }
 
     public function update(Request $request, User $user)
     {
+        // Support roles array or fallback for single role input
+        $roles = $request->input('roles', $request->has('role') ? (array)$request->input('role') : []);
+        $request->merge(['roles' => $roles]);
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:users,email,'.$user->id],
-            'role' => ['required', 'exists:roles,name'],
+            'roles' => ['required', 'array', 'min:1'],
+            'roles.*' => ['exists:roles,name'],
         ]);
 
         if ($request->filled('password')) {
@@ -75,7 +86,7 @@ class UserController extends Controller
         AuditLog::record('user_updated', $user, [
             'name' => $data['name'],
             'email' => $data['email'],
-            'role' => $data['role'],
+            'roles' => $data['roles'],
         ]);
 
         return redirect()->route('admin.users.index')->with('success', 'User updated successfully.');

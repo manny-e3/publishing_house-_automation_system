@@ -83,15 +83,15 @@ class RolesAndPermissionsSeeder extends Seeder
         $legacyProspect->givePermissionTo(['author portal access']);
 
         // Seed Core Team Users
-        $this->createUser('Super Admin', 'admin@thecuratedarchive.com', 'password', $adminRole);
-        $this->createUser('Acquisitions Head', 'acquisitions@thecuratedarchive.com', 'password', $acqRole);
-        $this->createUser('Editor in Chief', 'editorial@thecuratedarchive.com', 'password', $editorialRole);
-        $this->createUser('Finance Director', 'finance@thecuratedarchive.com', 'password', $financeRole);
-        $this->createUser('Lead Designer', 'design@thecuratedarchive.com', 'password', $designRole);
-        $this->createUser('Marketing Lead', 'marketing@thecuratedarchive.com', 'password', $marketingRole);
-        $this->createUser('IT Operations Head', 'it@thecuratedarchive.com', 'password', $itRole);
-        $this->createUser('Distribution Manager', 'distribution@thecuratedarchive.com', 'password', $distRole);
-        $this->createUser('Jane Author', 'author@thecuratedarchive.com', 'password', $authorRole);
+        $this->createUser('Super Admin', 'admin@griotshybrid.com', 'password', $adminRole);
+        $this->createUser('Acquisitions Head', 'acquisitions@griotshybrid.com', 'password', $acqRole);
+        $this->createUser('Editor in Chief', 'editorial@griotshybrid.com', 'password', $editorialRole);
+        $this->createUser('Finance Director', 'finance@griotshybrid.com', 'password', $financeRole);
+        $this->createUser('Lead Designer', 'design@griotshybrid.com', 'password', $designRole);
+        $this->createUser('Marketing Lead', 'marketing@griotshybrid.com', 'password', $marketingRole);
+        $this->createUser('IT Operations Head', 'it@griotshybrid.com', 'password', $itRole);
+        $this->createUser('Distribution Manager', 'distribution@griotshybrid.com', 'password', $distRole);
+        $this->createUser('Jane Author', 'author@griotshybrid.com', 'password', $authorRole);
     }
 
     private function createUser($name, $email, $password, $role)

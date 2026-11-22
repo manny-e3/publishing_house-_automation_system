@@ -59,7 +59,8 @@ class PasswordResetTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('Reset Password');
-        $response->assertSee($user->email);
+        $response->assertDontSee('Email Address');
+        $response->assertSee('type="hidden" name="email"', false);
     }
 
     public function test_password_can_be_reset_with_valid_token(): void

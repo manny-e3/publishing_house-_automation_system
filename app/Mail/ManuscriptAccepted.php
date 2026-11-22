@@ -4,6 +4,7 @@ namespace App\Mail;
 
 use App\Models\Invoice;
 use App\Models\Prospect;
+use App\Models\User;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
@@ -17,11 +18,15 @@ class ManuscriptAccepted extends Mailable
 
     public $invoice;
     public $prospect;
+    public $user;
+    public $password;
 
-    public function __construct(Invoice $invoice)
+    public function __construct(Invoice $invoice, ?User $user = null, ?string $password = null)
     {
         $this->invoice = $invoice;
         $this->prospect = $invoice->prospect;
+        $this->user = $user ?: User::where('email', $invoice->prospect->email)->first();
+        $this->password = $password;
     }
 
     public function envelope(): Envelope
@@ -37,6 +42,10 @@ class ManuscriptAccepted extends Mailable
             view: 'emails.manuscript_accepted',
             with: [
                 'checkoutLink' => route('payments.checkout', ['invoice' => $this->invoice->id]),
+                'portalLink' => route('portal.author.index'),
+                'loginLink' => route('login'),
+                'user' => $this->user,
+                'password' => $this->password,
             ]
         );
     }

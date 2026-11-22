@@ -26,7 +26,7 @@
             Dear {{ $prospect->name }},
         </p>
         <p style="font-size: 15px; margin-bottom: 16px;">
-            Thank you for initiating a publishing proposal for <strong>"{{ $prospect->book_title }}"</strong> with The Curated Archive. We have cataloged your initial submission under our <strong>Osisi Hybrid</strong> publishing division.
+            Thank you for initiating a publishing proposal for <strong>"{{ $prospect->book_title }}"</strong> with Griots Hybrid. We have cataloged your initial submission under our <strong>Osisi Hybrid</strong> publishing division.
         </p>
         <p style="font-size: 15px; margin-bottom: 20px;">
             Our editorial committee has reserved your production slot, encompassing three rounds of developmental copy-editing, direct ISBN registration, and global channel syndication across Amazon, Selar, and the African Book Collective.

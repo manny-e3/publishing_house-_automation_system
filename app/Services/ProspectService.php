@@ -53,7 +53,7 @@ class ProspectService
             $triageReason = 'Author submitted directly for Traditional Publishing evaluation.';
         } elseif ($publishingOption === 'hybrid') {
             $determinedModel = PublishingModel::HybridOsisi;
-            $triageReason = 'Author selected Griots Lounge Hybrid Publishing pipeline.';
+            $triageReason = 'Author selected Griots Hybrid Publishing pipeline.';
         } else {
             // "advise_me": Editorial triage recommendation
             $determinedModel = $this->triageService->determinePublishingModel(
@@ -62,7 +62,7 @@ class ProspectService
                 $hasSocialPresence,
                 $isEstablished
             );
-            $triageReason = 'Author requested Griots Lounge Editorial Advisory to determine optimal pathway.';
+            $triageReason = 'Author requested Griots Hybrid Editorial Advisory to determine optimal pathway.';
         }
 
         // 3. Calculate Pricing Metrics

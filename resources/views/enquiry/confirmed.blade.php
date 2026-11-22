@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Enquiry & Excerpt Received - Griots Lounge Publishing</title>
+    <title>Enquiry & Excerpt Received - Griots Hybrid</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -48,7 +48,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-20">
                 <div class="flex items-center space-x-3">
-                    <a href="{{ route('welcome') }}" class="font-serif italic font-bold text-2xl text-brand-dark tracking-tight">Griots Lounge</a>
+                    <a href="{{ route('welcome') }}" class="font-serif italic font-bold text-2xl text-brand-dark tracking-tight">Griots Hybrid</a>
                 </div>
                 
                 <div class="flex items-center space-x-4">
@@ -169,7 +169,7 @@
                                     <span class="px-2 py-0.5 text-[10px] font-bold uppercase bg-amber-200 text-amber-900 rounded">In Progress</span>
                                 </div>
                                 <p class="text-xs text-gray-600 mt-0.5">
-                                    The Griots Lounge editorial team evaluates your synopsis and excerpt for prose craft, thematic originality, audience resonance, and catalog fit. Turnaround is typically <strong>5 to 10 business days</strong>.
+                                    The Griots Hybrid editorial team evaluates your synopsis and excerpt for prose craft, thematic originality, audience resonance, and catalog fit. Turnaround is typically <strong>5 to 10 business days</strong>.
                                 </p>
                             </div>
                         </div>
@@ -232,8 +232,8 @@
     <!-- Footer -->
     <footer class="mt-auto border-t border-gray-200 py-8 bg-white">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-xs text-gray-500 flex flex-col md:flex-row justify-between items-center gap-4">
-            <span class="font-serif italic text-gray-900 font-bold">Griots Lounge Publishing</span>
-            <span>&copy; {{ date('Y') }} Griots Lounge Publishing (Nigeria & Canada). All Rights Reserved.</span>
+            <span class="font-serif italic text-gray-900 font-bold">Griots Hybrid</span>
+            <span>&copy; {{ date('Y') }} Griots Hybrid (griotshybrid.com). All Rights Reserved.</span>
         </div>
     </footer>
 

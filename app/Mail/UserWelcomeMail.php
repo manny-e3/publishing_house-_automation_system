@@ -24,7 +24,7 @@ class UserWelcomeMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Administrative Access: The Curated Archive Publishing House',
+            subject: 'Administrative Access: Griots Hybrid',
         );
     }
 

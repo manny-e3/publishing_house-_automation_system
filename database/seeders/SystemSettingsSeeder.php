@@ -38,13 +38,13 @@ class SystemSettingsSeeder extends Seeder
 
         // 3. Global Settings
         $settings = [
-            ['key' => 'site_name', 'value' => 'The Curated Archive', 'group' => 'site'],
-            ['key' => 'support_email', 'value' => 'support@thecuratedarchive.com', 'group' => 'mail'],
-            ['key' => 'acquisitions_email', 'value' => 'acquisitions@thecuratedarchive.com', 'group' => 'mail'],
-            ['key' => 'finance_email', 'value' => 'finance@thecuratedarchive.com', 'group' => 'mail'],
-            ['key' => 'editorial_email', 'value' => 'editorial@thecuratedarchive.com', 'group' => 'mail'],
-            ['key' => 'design_email', 'value' => 'design@thecuratedarchive.com', 'group' => 'mail'],
-            ['key' => 'logistics_email', 'value' => 'logistics@thecuratedarchive.com', 'group' => 'mail'],
+            ['key' => 'site_name', 'value' => 'Griots Hybrid', 'group' => 'site'],
+            ['key' => 'support_email', 'value' => 'support@griotshybrid.com', 'group' => 'mail'],
+            ['key' => 'acquisitions_email', 'value' => 'acquisitions@griotshybrid.com', 'group' => 'mail'],
+            ['key' => 'finance_email', 'value' => 'finance@griotshybrid.com', 'group' => 'mail'],
+            ['key' => 'editorial_email', 'value' => 'editorial@griotshybrid.com', 'group' => 'mail'],
+            ['key' => 'design_email', 'value' => 'design@griotshybrid.com', 'group' => 'mail'],
+            ['key' => 'logistics_email', 'value' => 'logistics@griotshybrid.com', 'group' => 'mail'],
             ['key' => 'site_tagline', 'value' => 'Premium Publishing for the Discerning Author', 'group' => 'site'],
         ];
 

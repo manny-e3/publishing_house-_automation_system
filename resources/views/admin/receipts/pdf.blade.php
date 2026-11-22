@@ -46,7 +46,7 @@
     @endphp
     <div class="receipt-box">
         <div class="header">
-            <div class="logo">The Curated Archive</div>
+            <div class="logo">Griots Hybrid</div>
             <h2 style="margin: 10px 0;">OFFICIAL PAYMENT RECEIPT</h2>
             <div style="color: #888;">Transaction Reference: {{ $invoice->payment_reference }}</div>
         </div>
@@ -104,7 +104,7 @@
 
         <div class="footer">
             <p>This is a computer-generated document and requires no signature.</p>
-            <p>&copy; {{ date('Y') }} The Curated Archive. All rights reserved.</p>
+            <p>&copy; {{ date('Y') }} Griots Hybrid (griotshybrid.com). All rights reserved.</p>
         </div>
     </div>
 </body>

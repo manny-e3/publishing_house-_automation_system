@@ -35,14 +35,14 @@ class EmailTemplateSeeder extends Seeder
                 'key' => 'otp_verification',
                 'name' => 'OTP Verification Code',
                 'subject' => '{otp} is your verification code',
-                'body' => '<p>Your secure verification code is:</p><h2 style="font-size: 32px; color: #001f3f;">{otp}</h2><p>This code expires in 10 minutes.</p>',
+                'body' => '<p>Your secure verification code is:</p><div style="background-color: #F4F9F6; border: 1px solid #D5E7DD; border-radius: 8px; padding: 15px; text-align: center; margin: 20px 0;"><h2 style="font-size: 32px; color: #00382B; letter-spacing: 6px; margin: 0; font-family: monospace;">{otp}</h2></div><p>This code expires in 10 minutes.</p>',
                 'placeholders' => ['otp']
             ],
             [
                 'key' => 'password_reset',
                 'name' => 'Password Reset Request',
-                'subject' => 'Reset Your Password - The Curated Archive',
-                'body' => '<p>Hello {user_name},</p><p>You recently requested to reset your password for your <strong>The Curated Archive</strong> account. Click the button below to reset it:</p><div style="text-align: center; margin: 30px 0;"><a href="{reset_url}" style="background-color: #001f3f; color: #ffffff; padding: 12px 30px; text-decoration: none; border-radius: 4px; font-weight: bold; display: inline-block;">Reset Password</a></div><p>This password reset link will expire in 60 minutes.</p><p>If you did not request a password reset, you can safely ignore this email.</p>',
+                'subject' => 'Reset Your Password - Griots Hybrid',
+                'body' => '<h1 class="h1">Reset Your Password</h1><p>Hello <strong>{user_name}</strong>,</p><p>You recently requested to reset your password for your <strong>Griots Hybrid</strong> author account. Click the button below to securely choose a new password:</p><div style="text-align: center; margin: 32px 0;"><a href="{reset_url}" class="btn" style="background-color: #00382B; color: #ffffff !important; padding: 14px 34px; text-decoration: none; border-radius: 6px; font-weight: 600; display: inline-block; font-size: 14px; box-shadow: 0 4px 12px rgba(0, 56, 43, 0.2);">Reset Password &rarr;</a></div><div class="card-box" style="font-size: 13px; line-height: 1.5; color: #475569;"><strong>Security Notice:</strong> This password reset link will expire in <strong>60 minutes</strong>. If you did not request this password reset, no further action is needed and your account remains secure.</div>',
                 'placeholders' => ['user_name', 'reset_url']
             ]
         ];

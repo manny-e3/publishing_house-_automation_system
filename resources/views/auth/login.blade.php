@@ -1,14 +1,14 @@
 @extends('layouts.admin-auth')
 
-@section('title', 'Author Sign In - Griots Lounge Publishing')
+@section('title', 'Author Sign In - Griots Hybrid')
 
 @section('content')
 <div class="auth-split-wrapper">
     <!-- Visual Side -->
     <div class="auth-split-visual">
         <div class="auth-split-content">
-            <span class="badge bg-white-10 text-white text-uppercase tracking-widest fs-11px mb-3">Pan-African Literary House &bull; Est. 2012</span>
-            <h1 class="brand-logo-text font-serif text-white">Griots Lounge</h1>
+            <span class="badge bg-white-10 text-white text-uppercase tracking-widest fs-11px mb-3">Hybrid Publishing House &bull; Est. 2012</span>
+            <h1 class="brand-logo-text font-serif text-white">Griots Hybrid</h1>
             <p class="fs-18px italic font-serif mb-4 text-white-50">"Preserving narratives, celebrating culture, amplifying diverse stories."</p>
             <div style="width: 48px; height: 4px; background: #96BBA4; border-radius: 2px;"></div>
         </div>
@@ -88,7 +88,7 @@
 
             <div class="text-center">
                 <p class="fs-14px">Don't have an author account? <a href="{{ route('register') }}" class="link link-primary fw-bold">Register as Author</a></p>
-                <p class="fs-12px text-soft mt-4">&copy; {{ date('Y') }} Griots Lounge Publishing (Nigeria & Canada).</p>
+                <p class="fs-12px text-soft mt-4">&copy; {{ date('Y') }} Griots Hybrid (griotshybrid.com). All rights reserved.</p>
             </div>
         </div>
     </div>

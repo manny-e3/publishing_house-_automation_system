@@ -40,8 +40,8 @@
             <table>
                 <tr>
                     <td>
-                        <div class="brand-title">THE CURATED ARCHIVE</div>
-                        <div class="brand-sub">Independent Publishing & Academic Distribution</div>
+                        <div class="brand-title">GRIOTS HYBRID</div>
+                        <div class="brand-sub">Hybrid Publishing &bull; griotshybrid.com</div>
                     </td>
                     <td style="text-align: right;">
                         <h2 style="margin: 0; color: #033d32;">INVOICE</h2>
@@ -145,11 +145,11 @@
         </div>
 
         <div class="disclaimer-box">
-            <strong>Production Guarantee & Legal Notice:</strong> Total project costs represent itemized manufacturing, typesetting, and copyright registry charges. In accordance with The Curated Archive Osisi Hybrid agreement, authors retain 100% intellectual property ownership and standard royalty distributions.
+            <strong>Production Guarantee & Legal Notice:</strong> Total project costs represent itemized manufacturing, typesetting, and copyright registry charges. In accordance with Griots Hybrid agreement, authors retain 100% intellectual property ownership and standard royalty distributions.
         </div>
 
         <div class="footer">
-            &copy; {{ date('Y') }} The Curated Archive Publishing House. All rights reserved.<br>
+            &copy; {{ date('Y') }} Griots Hybrid (griotshybrid.com). All rights reserved.<br>
             Official Electronic Invoice Generated on {{ date('Y-m-d H:i:s') }} UTC.
         </div>
     </div>

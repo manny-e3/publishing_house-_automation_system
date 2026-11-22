@@ -30,7 +30,7 @@
                         </div><!-- .invoice-actions -->
                         <div class="invoice-wrap">
                             <div class="invoice-brand text-center">
-                                <h2 class="text-primary fw-bolder" style="font-family: serif">Curated Archive</h2>
+                                <h2 class="text-primary fw-bolder" style="font-family: serif">Griots Hybrid</h2>
                             </div>
                             <div class="invoice-head">
                                 <div class="invoice-contact">
@@ -122,7 +122,7 @@
                                         </tfoot>
                                     </table>
                                     <div class="nk-notes ff-italic fs-12px text-soft">
-                                        Invoice was created dynamically via The Curated Archive Dashboard and is valid without signature.
+                                        Invoice was created dynamically via Griots Hybrid Dashboard and is valid without signature.
                                     </div>
 
                                     @if($invoice->status == 'unpaid')

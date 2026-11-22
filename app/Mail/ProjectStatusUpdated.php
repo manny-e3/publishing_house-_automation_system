@@ -17,7 +17,7 @@ class ProjectStatusUpdated extends Mailable
         'cover_design' => 'Exciting news! Your book has moved to **Cover Design**. Our creative team is now working on a stunning visual identity for your work.',
         'printing' => 'We are heading to the presses! Your book is now in the **Printing** stage, moving from digital files to physical copies.',
         'distribution' => 'Your book is reaching the world! It has moved to the **Distribution** phase and will be available across our retail networks shortly.',
-        'completed' => 'Congratulations! Your publishing journey with The Curated Archive is **Complete**. Your book is now live and distributed.'
+        'completed' => 'Congratulations! Your publishing journey with Griots Hybrid is **Complete**. Your book is now live and distributed.'
     ];
 
     public function __construct(Project $project, $newStatus)

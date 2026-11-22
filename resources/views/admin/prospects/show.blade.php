@@ -284,7 +284,12 @@
                                     </div>
                                     <p class="text-soft mb-4">Evaluate the manuscript excerpt against our baseline criteria.</p>
                                     
-                                    @if($prospect->status == 'prospect')
+                                    @php
+                                        $currentStatus = $prospect->status?->value ?? $prospect->status;
+                                        $isReviewable = in_array($currentStatus, ['prospect', 'submitted', 'lead_captured', 'under_review']);
+                                    @endphp
+                                    
+                                    @if($isReviewable)
                                     <form action="{{ route('admin.prospects.status', $prospect->id) }}" method="POST">
                                         @csrf
                                         @method('PATCH')
@@ -319,9 +324,12 @@
                                         </div>
                                     </form>
                                     @else
-                                    <div class="alert alert-{{ $prospect->status == 'accepted' ? 'success' : 'danger' }} alert-icon">
-                                        <em class="icon ni ni-{{ $prospect->status == 'accepted' ? 'check' : 'cross' }}-circle"></em> 
-                                        This manuscript was <strong>{{ strtoupper($prospect->status) }}</strong>.
+                                    @php
+                                        $isPositive = in_array($currentStatus, ['accepted', 'published', 'project_active', 'in_editing', 'in_design', 'ready_for_print', 'contract_pending']);
+                                    @endphp
+                                    <div class="alert alert-{{ $isPositive ? 'success' : 'danger' }} alert-icon">
+                                        <em class="icon ni ni-{{ $isPositive ? 'check' : 'cross' }}-circle"></em> 
+                                        This manuscript status is <strong>{{ strtoupper(str_replace('_', ' ', $currentStatus)) }}</strong>.
                                     </div>
                                     @endif
                                     

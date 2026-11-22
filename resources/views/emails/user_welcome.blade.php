@@ -18,12 +18,12 @@
 <body>
     <div class="container">
         <div class="header">
-            <div class="brand">Griots Lounge Publishing</div>
+            <div class="brand">Griots Hybrid</div>
         </div>
         <div class="content">
             <h2 style="font-size: 24px; margin-bottom: 20px;">Staff Portal Access Activated</h2>
             <p>Hello {{ $user->name }},</p>
-            <p>An administrative staff account has been provisioned for you at <strong>Griots Lounge Publishing</strong>. You have been granted access to the internal editorial and publishing console.</p>
+            <p>An administrative staff account has been provisioned for you at <strong>Griots Hybrid</strong>. You have been granted access to the internal editorial and publishing console.</p>
             
             <p>Please use the direct credentials below to log in to the staff console:</p>
 
@@ -49,7 +49,7 @@
             <p style="margin-top: 40px; font-size: 14px; color: #6b7280;"><em>For security reasons, please change your password immediately upon your first login through your profile settings.</em></p>
         </div>
         <div class="footer">
-            <p>&copy; {{ date('Y') }} Griots Lounge Publishing (Nigeria & Canada). All rights reserved.</p>
+            <p>&copy; {{ date('Y') }} Griots Hybrid (griotshybrid.com). All rights reserved.</p>
         </div>
     </div>
 </body>

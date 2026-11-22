@@ -49,13 +49,40 @@ class PaymentService
                 return $this->initializeStripe($invoice, $gateway->config ?? [], $amount);
             case 'flutterwave':
                 return $this->initializeFlutterwave($invoice, $gateway->config ?? [], $amount);
+            case 'bank_transfer':
+                return $this->initializeBankTransfer($invoice, $gateway->config ?? [], $amount);
             default:
                 throw new \Exception("Gateway '{$gatewaySlug}' integration pending.");
         }
     }
 
+    private function initializeBankTransfer(Invoice $invoice, array $config, $amount)
+    {
+        $reference = $invoice->invoice_number . '_BT_' . time();
+
+        Transaction::create([
+            'invoice_id'            => $invoice->id,
+            'gateway_slug'          => 'bank_transfer',
+            'transaction_reference' => $reference,
+            'amount'                => $amount,
+            'currency'              => $invoice->currency ?: 'NGN',
+            'status'                => 'pending',
+        ]);
+
+        return route('payments.checkout', [
+            'invoice'                 => $invoice->id,
+            'bank_transfer_submitted' => 1,
+            'ref'                     => $reference,
+        ]);
+    }
+
     private function initializePaystack(Invoice $invoice, array $config, $amount)
     {
+        $currency = strtoupper($invoice->currency ?: 'NGN');
+        if ($currency === 'USD') {
+            throw new \Exception("Paystack cannot process USD transactions. Please choose Stripe for USD payments.");
+        }
+
         $url = "https://api.paystack.co/transaction/initialize";
         $secretKey = $config['secret_key'] ?? config('services.paystack.secret_key');
 
@@ -110,6 +137,11 @@ class PaymentService
 
     private function initializeStripe(Invoice $invoice, array $config, $amount)
     {
+        $currency = strtoupper($invoice->currency ?: 'NGN');
+        if ($currency !== 'USD') {
+            throw new \Exception("Stripe cannot process {$currency} transactions. Stripe is exclusively available for USD payments. Please choose Paystack or Bank Transfer for Naira payments.");
+        }
+
         $url = "https://api.stripe.com/v1/checkout/sessions";
         $secretKey = $config['secret_key'] ?? (config('services.stripe.secret') ?? env('STRIPE_SECRET'));
 
@@ -134,7 +166,7 @@ class PaymentService
             'success_url' => route('payments.callback', ['gateway' => 'stripe']) . '?session_id={CHECKOUT_SESSION_ID}&reference=' . $reference,
             'cancel_url' => route('payments.checkout', ['invoice' => $invoice->id]) . '?status=cancelled',
             'line_items[0][price_data][currency]' => 'usd',
-            'line_items[0][price_data][product_data][name]' => 'Publishing Package - ' . ($invoice->prospect->book_title ?? 'The Curated Archive'),
+            'line_items[0][price_data][product_data][name]' => 'Publishing Package - ' . ($invoice->prospect->book_title ?? 'Griots Hybrid'),
             'line_items[0][price_data][unit_amount]' => round($amount * 100),
             'line_items[0][quantity]' => 1,
             'metadata[invoice_id]' => (string) $invoice->id,
@@ -200,7 +232,7 @@ class PaymentService
                 'prospect_id' => $invoice->prospect_id,
             ],
             'customizations' => [
-                'title' => "The Curated Archive",
+                'title' => "Griots Hybrid",
                 'description' => "Payment for Invoice " . $invoice->invoice_number,
             ]
         ]);
@@ -589,25 +621,8 @@ class PaymentService
      */
     private function ensureUserAccountCreated($prospect)
     {
-        $user = User::where('email', $prospect->email)->first();
-        if (!$user) {
-            $generatedPassword = Str::random(10);
-            $user = User::create([
-                'name' => $prospect->name,
-                'email' => $prospect->email,
-                'password' => Hash::make($generatedPassword),
-            ]);
-            
-            if (method_exists($user, 'assignRole')) {
-                $user->assignRole('author_agent');
-            }
-
-            try {
-                Mail::to($user->email)->send(new AccountCreatedMail($user, $generatedPassword));
-            } catch (\Exception $e) {
-                Log::warning('Account Created Mail could not be dispatched: ' . $e->getMessage());
-            }
-        }
-        return $user;
+        $userService = app(\App\Services\UserService::class);
+        $result = $userService->ensureAuthorAccountForProspect($prospect);
+        return $result['user'];
     }
 }

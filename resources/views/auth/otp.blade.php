@@ -7,8 +7,8 @@
     <!-- Visual Side -->
     <div class="auth-split-visual">
         <div class="auth-split-content">
-            <span class="badge bg-white-10 text-white text-uppercase tracking-widest fs-11px mb-3">Pan-African Literary House &bull; Est. 2012</span>
-            <h1 class="brand-logo-text font-serif text-white">Griots Lounge</h1>
+            <span class="badge bg-white-10 text-white text-uppercase tracking-widest fs-11px mb-3">Hybrid Publishing House &bull; Est. 2012</span>
+            <h1 class="brand-logo-text font-serif text-white">Griots Hybrid</h1>
             <p class="fs-18px italic font-serif mb-4 text-white-50">"Preserving narratives, celebrating culture, amplifying diverse stories."</p>
             <div style="width: 48px; height: 4px; background: #96BBA4; border-radius: 2px;"></div>
         </div>

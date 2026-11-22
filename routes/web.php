@@ -131,6 +131,7 @@ Route::group(['prefix' => 'author', 'as' => 'author.', 'middleware' => ['auth']]
 
     // Contracts
     Route::get('/contracts/{contract}', [\App\Http\Controllers\ContractController::class, 'show'])->name('contracts.show');
+    Route::get('/contracts/{contract}/download', [\App\Http\Controllers\ContractController::class, 'download'])->name('contracts.download');
     Route::post('/contracts/{contract}/sign', [\App\Http\Controllers\ContractController::class, 'sign'])->name('contracts.sign');
 });
 
@@ -155,6 +156,8 @@ Route::middleware(['auth', \App\Http\Middleware\RoleDashboardGuard::class])->gro
     Route::prefix('dashboard/acquisition')->name('dashboard.acquisition.')->group(function () {
         Route::get('/', [AcquisitionDashboardController::class, 'index'])->name('index');
         Route::get('/{prospect}', [AcquisitionDashboardController::class, 'show'])->name('show');
+        Route::get('/{prospect}/download/manuscript', [AcquisitionDashboardController::class, 'downloadManuscript'])->name('download_manuscript');
+        Route::get('/{prospect}/download/cover', [AcquisitionDashboardController::class, 'downloadCover'])->name('download_cover');
         Route::post('/{prospect}/toggle-task', [AcquisitionDashboardController::class, 'toggleTask'])->name('task.toggle');
         Route::post('/{prospect}/assign-isbn', [AcquisitionDashboardController::class, 'assignIsbn'])->name('isbn.assign');
     });
@@ -190,6 +193,7 @@ Route::middleware(['auth', \App\Http\Middleware\RoleDashboardGuard::class])->gro
         Route::get('/', [DistributionDashboardController::class, 'index'])->name('index');
         Route::post('/{prospect}/channel', [DistributionDashboardController::class, 'updateChannel'])->name('channel.update');
         Route::post('/{prospect}/inventory', [DistributionDashboardController::class, 'addInventory'])->name('inventory.add');
+        Route::post('/inventory/store', [DistributionDashboardController::class, 'storeInventory'])->name('inventory.store');
         Route::post('/{prospect}/validate-release', [DistributionDashboardController::class, 'releaseValidation'])->name('release.validate');
     });
 

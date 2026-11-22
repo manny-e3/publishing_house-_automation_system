@@ -4,11 +4,11 @@
     <style>
         body { font-family: sans-serif; line-height: 1.6; color: #333; }
         .container { max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #eee; }
-        .header { background: #0B1120; color: #fff; padding: 20px; text-align: center; }
+        .header { background: #00382B; color: #fff; padding: 20px; text-align: center; border-bottom: 3px solid #96BBA4; }
         .content { padding: 20px; }
         .details { margin-top: 20px; background: #f9f9f9; padding: 15px; border-radius: 5px; }
         .footer { margin-top: 20px; font-size: 12px; color: #777; text-align: center; }
-        .button { display: inline-block; padding: 10px 20px; background: #A67C00; color: #fff; text-decoration: none; border-radius: 3px; font-weight: bold; }
+        .button { display: inline-block; padding: 10px 20px; background: #00382B; color: #fff; text-decoration: none; border-radius: 3px; font-weight: bold; }
     </style>
 </head>
 <body>
@@ -40,7 +40,7 @@
             </p>
         </div>
         <div class="footer">
-            <p>&copy; {{ date('Y') }} The Curated Archive Publishing House</p>
+            <p>&copy; {{ date('Y') }} Griots Hybrid (griotshybrid.com). All rights reserved.</p>
         </div>
     </div>
 </body>

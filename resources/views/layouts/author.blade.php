@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <title>@yield('title', 'My Publishing Enquiries') | Griots Lounge Publishing</title>
+    <title>@yield('title', 'My Publishing Enquiries') | Griots Hybrid</title>
     
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -84,7 +84,7 @@
          style="display: none;">
         <div class="p-6">
             <div class="flex items-center justify-between mb-8">
-                 <span class="font-serif italic text-2xl font-bold">Griots Lounge</span>
+                 <span class="font-serif italic text-2xl font-bold">Griots Hybrid</span>
                  <button @click="mobileNav = false" class="p-1 rounded-md text-gray-500 hover:text-gray-900">
                      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                  </button>
@@ -132,7 +132,7 @@
         <div class="hidden md:flex w-64 sidebar flex-col flex-shrink-0">
             <div class="p-8">
                 <div class="flex items-center space-x-2 mb-12">
-                     <span class="font-serif italic text-2xl font-bold">Griots Lounge</span>
+                     <span class="font-serif italic text-2xl font-bold">Griots Hybrid</span>
                 </div>
                 
                 <div class="mb-4">
@@ -180,7 +180,7 @@
                     <button @click="mobileNav = true" class="md:hidden p-2 rounded-md text-gray-600 hover:text-gray-900 hover:bg-gray-100 focus:outline-none" aria-label="Open Navigation Menu">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
                     </button>
-                    <span class="md:hidden font-serif italic text-xl font-bold">Griots Lounge</span>
+                    <span class="md:hidden font-serif italic text-xl font-bold">Griots Hybrid</span>
                 </div>
                 
                 <div class="flex items-center space-x-4 md:space-x-6 text-gray-500">
@@ -196,6 +196,16 @@
 
             <!-- Page Content -->
             <main class="flex-1 overflow-y-auto px-4 sm:px-6 md:px-12 py-6 md:py-8">
+                @if(session('success'))
+                    <div class="max-w-6xl mx-auto mb-6 p-4 bg-emerald-50 border-l-4 border-brand-emerald text-brand-emerald text-sm rounded-sm flex items-center justify-between shadow-sm">
+                        <span>{{ session('success') }}</span>
+                    </div>
+                @endif
+                @if(session('error'))
+                    <div class="max-w-6xl mx-auto mb-6 p-4 bg-red-50 border-l-4 border-red-600 text-red-900 text-sm rounded-sm flex items-center justify-between shadow-sm">
+                        <span>{{ session('error') }}</span>
+                    </div>
+                @endif
                 @yield('content')
             </main>
         </div>

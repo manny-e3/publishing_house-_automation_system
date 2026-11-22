@@ -168,6 +168,7 @@ class AuditLog extends Model
             'contract_signed_by_author' => 'Publishing Contract Executed by Author',
             'design_asset_uploaded' => 'Production Format Asset Uploaded',
             'proof_annotation_pinned' => 'Proof Annotation Pin Added',
+            'production_completed_handover' => 'Production Completed & Print Handover Dispatched',
         ];
 
         return $known[$this->action] ?? ucwords(str_replace(['_', '-'], ' ', $this->action));

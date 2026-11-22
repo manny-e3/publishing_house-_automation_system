@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Griots Lounge Publishing - Celebrating African & Global Literature</title>
+    <title>Griots Hybrid - Celebrating African & Global Literature</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -47,7 +47,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-20">
                 <div class="flex items-center space-x-3">
-                    <a href="{{ route('welcome') }}" class="font-serif italic font-bold text-2xl text-brand-dark tracking-tight">Griots Lounge</a>
+                    <a href="{{ route('welcome') }}" class="font-serif italic font-bold text-2xl text-brand-dark tracking-tight">Griots Hybrid</a>
                 </div>
                 
                 <div class="hidden md:flex items-center space-x-8 text-[11px] uppercase tracking-[0.2em] font-medium text-gray-600">
@@ -193,7 +193,7 @@
                         <div class="flex items-center justify-between pb-4 border-b border-[#E2ECE7] mb-6">
                             <div class="flex items-center space-x-2">
                                 <span class="w-2 h-2 rounded-full bg-brand-emerald"></span>
-                                <span class="text-[11px] uppercase tracking-[0.22em] font-bold text-[#00382B]">Griots Lounge Catalog Spotlight</span>
+                                <span class="text-[11px] uppercase tracking-[0.22em] font-bold text-[#00382B]">Griots Hybrid Catalog Spotlight</span>
                             </div>
                             
                             <!-- Prev / Next Controls -->
@@ -276,7 +276,7 @@
                 <span class="text-xs uppercase tracking-widest font-bold text-brand-terracotta block mb-2">How We Work With Authors</span>
                 <h2 class="text-3xl md:text-4xl font-serif text-brand-dark">Our Publishing Pathways</h2>
                 <p class="text-gray-500 text-sm mt-3 leading-relaxed">
-                    Whether you are an emerging voice seeking collaborative publication or an established author ready for traditional acquisition, Griots Lounge provides rigorous editorial stewardship.
+                    Whether you are an emerging voice seeking collaborative publication or an established author ready for traditional acquisition, Griots Hybrid provides rigorous editorial stewardship.
                 </p>
             </div>
 
@@ -290,7 +290,7 @@
                         <span class="text-[10px] uppercase tracking-widest font-bold text-brand-terracotta block mb-1">Collaborative Model</span>
                         <h3 class="text-xl font-serif font-bold text-brand-dark mb-3">Hybrid Publishing</h3>
                         <p class="text-xs text-gray-600 leading-relaxed mb-6">
-                            A dynamic partnership where the author contributes to subsidized production while retaining up to <strong>70%–80% royalties</strong>. Griots Lounge delivers developmental editing, bespoke cover design, professional typesetting, ISBN application, and international distribution across print and digital.
+                            A dynamic partnership where the author contributes to subsidized production while retaining up to <strong>70%–80% royalties</strong>. Griots Hybrid delivers developmental editing, bespoke cover design, professional typesetting, ISBN application, and international distribution across print and digital.
                         </p>
                         <ul class="text-xs text-gray-500 space-y-2 mb-6 border-t pt-4">
                             <li>✓ Author retains copyright</li>
@@ -312,7 +312,7 @@
                         <span class="text-[10px] uppercase tracking-widest font-bold text-emerald-700 block mb-1">Publisher Funded</span>
                         <h3 class="text-xl font-serif font-bold text-brand-dark mb-3">Traditional Publishing</h3>
                         <p class="text-xs text-gray-600 leading-relaxed mb-6">
-                            100% house-funded. <strong>Zero production fees to the author</strong>. Griots Lounge finances editorial development, cover art, book manufacturing, marketing, and bookstore distribution. Authors receive a standard advance and royalty contract. Highly selective curation through our acquisitions board.
+                            100% house-funded. <strong>Zero production fees to the author</strong>. Griots Hybrid finances editorial development, cover art, book manufacturing, marketing, and bookstore distribution. Authors receive a standard advance and royalty contract. Highly selective curation through our acquisitions board.
                         </p>
                         <ul class="text-xs text-gray-500 space-y-2 mb-6 border-t pt-4">
                             <li>✓ Zero upfront or production fees</li>
@@ -358,12 +358,12 @@
                     <span class="text-xs uppercase tracking-widest font-bold text-brand-terracotta block mb-2">Our Imprints</span>
                     <h2 class="text-3xl font-serif font-bold text-brand-dark mb-4">Crafting Books with Cultural Reverence</h2>
                     <p class="text-sm text-gray-600 leading-relaxed mb-6">
-                        From compelling African novels and poignant poetry chapbooks to our dedicated children's literature imprint <strong>Nwata</strong> and assisted publishing imprint <strong>Book Form</strong>, Griots Lounge ensures every title meets rigorous production and typography standards.
+                        From compelling African novels and poignant poetry chapbooks to our dedicated children's literature imprint <strong>Nwata</strong> and assisted publishing imprint <strong>Book Form</strong>, Griots Hybrid ensures every title meets rigorous production and typography standards.
                     </p>
                     <div class="space-y-3 text-xs text-gray-700">
                         <div class="flex items-center space-x-2">
                             <span class="w-2 h-2 rounded-full bg-brand-terracotta"></span>
-                            <span><strong>Griots Lounge Main Press:</strong> Fiction, Memoirs, Narrative Non-Fiction, Poetry</span>
+                            <span><strong>Griots Hybrid Main Press:</strong> Fiction, Memoirs, Narrative Non-Fiction, Poetry</span>
                         </div>
                         <div class="flex items-center space-x-2">
                             <span class="w-2 h-2 rounded-full bg-brand-accent"></span>
@@ -400,7 +400,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex flex-col md:flex-row justify-between items-center gap-6">
                 <div>
-                    <span class="font-serif italic text-2xl text-brand-dark font-bold block">Griots Lounge Publishing</span>
+                    <span class="font-serif italic text-2xl text-brand-dark font-bold block">Griots Hybrid</span>
                     <p class="text-xs text-gray-500 mt-1">Preserving narratives • Celebrating culture • Amplifying diverse voices</p>
                 </div>
                 
@@ -411,7 +411,7 @@
             </div>
 
             <div class="mt-8 pt-8 border-t border-gray-100 flex flex-col sm:flex-row justify-between items-center text-xs text-gray-400 gap-4">
-                <span>&copy; {{ date('Y') }} Griots Lounge Publishing (Nigeria & Canada). All Rights Reserved.</span>
+                <span>&copy; {{ date('Y') }} Griots Hybrid (griotshybrid.com). All Rights Reserved.</span>
                 <span class="text-[11px]">Nigeria Headquarters &bull; Winnipeg, Manitoba, Canada</span>
             </div>
         </div>

@@ -62,13 +62,20 @@ class ProjectService
      */
     public function getAuthorSummary(int $userId, string $email): array
     {
-        $enquiries = Prospect::with(['project.latestContract'])
+        $enquiries = Prospect::with(['project.latestContract', 'invoices'])
             ->where('user_id', $userId)
             ->orWhere('email', $email)
             ->get();
 
+        // Ensure user_id is linked for author prospects
+        foreach ($enquiries as $enquiry) {
+            if (!$enquiry->user_id) {
+                $enquiry->update(['user_id' => $userId]);
+            }
+        }
+
         $activeProjects = $enquiries->filter(fn($e) => $e->project)->count();
-        $pendingEnquiries = $enquiries->where('status', 'pending')->count();
+        $pendingEnquiries = $enquiries->filter(fn($e) => in_array($e->status, ['submitted', 'pending', 'under_review']))->count();
         
         $pendingSignatures = $enquiries->filter(function($e) {
             return $e->project && 
@@ -76,15 +83,20 @@ class ProjectService
                    $e->project->latestContract->status !== 'signed';
         });
 
-        $unpaidInvoices = Invoice::whereHas('prospect', function ($query) use ($userId, $email) {
-            $query->where('user_id', $userId)->orWhere('email', $email);
-        })->where('status', 'pending')->count();
+        $unpaidInvoices = Invoice::with('prospect')
+            ->whereHas('prospect', function ($query) use ($userId, $email) {
+                $query->where('user_id', $userId)->orWhere('email', $email);
+            })
+            ->where('status', '!=', 'paid')
+            ->latest()
+            ->get();
 
         return [
             'activeProjectsCount' => $activeProjects,
             'pendingEnquiriesCount' => $pendingEnquiries,
             'pendingSignatures' => $pendingSignatures,
-            'unpaidInvoicesCount' => $unpaidInvoices,
+            'unpaidInvoicesCount' => $unpaidInvoices->count(),
+            'pendingInvoices' => $unpaidInvoices,
             'recentEnquiries' => $enquiries->sortByDesc('created_at')->take(3)
         ];
     }
