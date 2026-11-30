@@ -61,7 +61,7 @@ class AcquisitionDashboardController extends Controller
 
     public function show(Prospect $prospect)
     {
-        $acquisitionTasks = WorkflowChecklistService::ACQUISITION_TASKS;
+        $acquisitionTasks = $this->checklistService->getTasksForStage('acquisition');
         $progress = $this->checklistService->calculateProgress($prospect, $acquisitionTasks);
 
         return view('dashboards.acquisition_detail', compact('prospect', 'acquisitionTasks', 'progress'));
@@ -71,8 +71,9 @@ class AcquisitionDashboardController extends Controller
     {
         $taskKey = $request->input('task_key');
         $completed = $request->boolean('completed');
+        $acquisitionTasks = $this->checklistService->getTasksForStage('acquisition');
 
-        if (!array_key_exists($taskKey, WorkflowChecklistService::ACQUISITION_TASKS)) {
+        if (!array_key_exists($taskKey, $acquisitionTasks)) {
             return response()->json(['error' => 'Invalid acquisition task key'], 400);
         }
 

@@ -100,11 +100,18 @@ Route::prefix('admin')->name('admin.')->middleware(['auth'])->group(function () 
         Route::patch('/criteria/{criterion}', [SettingsController::class, 'criteriaUpdate'])->name('criteria.update');
         Route::delete('/criteria/{criterion}', [SettingsController::class, 'criteriaDelete'])->name('criteria.delete');
 
+        Route::get('/checklists', [SettingsController::class, 'checklistsIndex'])->name('checklists');
+        Route::post('/checklists', [SettingsController::class, 'checklistsStore'])->name('checklists.store');
+        Route::patch('/checklists/{item}', [SettingsController::class, 'checklistsUpdate'])->name('checklists.update');
+        Route::delete('/checklists/{item}', [SettingsController::class, 'checklistsDelete'])->name('checklists.delete');
+
         Route::get('/global', [SettingsController::class, 'globalIndex'])->name('global');
         Route::post('/global', [SettingsController::class, 'globalUpdate'])->name('global.update');
 
         Route::get('/templates', [SettingsController::class, 'templatesIndex'])->name('templates');
+        Route::post('/templates', [SettingsController::class, 'templatesStore'])->name('templates.store');
         Route::post('/templates/{template}', [SettingsController::class, 'templatesUpdate'])->name('templates.update');
+        Route::delete('/templates/{template}', [SettingsController::class, 'templatesDestroy'])->name('templates.destroy');
     });
 });
 

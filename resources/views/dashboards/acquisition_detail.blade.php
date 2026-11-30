@@ -37,7 +37,7 @@
                     <div class="card-inner">
                         <div class="card-title-group mb-3">
                             <div class="card-title">
-                                <h5 class="title">Acquisition Checklist (4 Core Gates)</h5>
+                                <h5 class="title">Acquisition Checklist ({{ count($acquisitionTasks) }} Core Gates)</h5>
                             </div>
                             <div class="card-tools">
                                 <span class="badge bg-primary">{{ $progress['completed'] }} of {{ $progress['total'] }} Done ({{ $progress['percentage'] }}%)</span>

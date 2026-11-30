@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
             AdminUserSeeder::class,
             PaymentGatewaySeeder::class,
             EmailTemplateSeeder::class,
+            WorkflowChecklistSeeder::class,
             SystemSettingsSeeder::class,
             PricingRatesUpdateSeeder::class,
             MultiStageFunnelSeeder::class,

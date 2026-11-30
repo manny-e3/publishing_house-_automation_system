@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Models\Invoice;
+use App\Traits\UsesCustomEmailTemplate;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
@@ -13,7 +14,7 @@ use Illuminate\Support\Facades\Storage;
 
 class PaymentSuccessfulMail extends Mailable
 {
-    use SerializesModels;
+    use SerializesModels, UsesCustomEmailTemplate;
 
     public $invoice;
     public $prospect;
@@ -24,15 +25,33 @@ class PaymentSuccessfulMail extends Mailable
         $this->prospect = $invoice->prospect;
     }
 
+    protected function getCustomTemplate(): ?array
+    {
+        return $this->resolveCustomTemplate('payment_successful', [
+            'author_name' => $this->prospect->name ?? '',
+            'book_title' => $this->prospect->book_title ?? '',
+            'invoice_number' => $this->invoice->invoice_number ?? '',
+            'payment_reference' => $this->invoice->payment_reference ?? '',
+            'amount' => ($this->invoice->currency ?? 'NGN') . ' ' . number_format((float) $this->invoice->amount, 2),
+        ]);
+    }
+
     public function envelope(): Envelope
     {
+        $custom = $this->getCustomTemplate();
+
         return new Envelope(
-            subject: 'Payment Confirmed - Project Activated!',
+            subject: $custom['subject'] ?? 'Payment Confirmed - Project Activated!',
         );
     }
 
     public function content(): Content
     {
+        $custom = $this->getCustomTemplate();
+        if ($custom) {
+            return new Content(view: 'emails.dynamic', with: ['body' => $custom['body']]);
+        }
+
         return new Content(
             view: 'emails.payment_success',
         );
@@ -46,10 +65,10 @@ class PaymentSuccessfulMail extends Mailable
         $receiptPdf = Pdf::loadView('admin.receipts.pdf', ['invoice' => $this->invoice]);
         $attachments[] = Attachment::fromData(fn () => $receiptPdf->output(), 'RECEIPT-' . $this->invoice->payment_reference . '.pdf')
                     ->withMime('application/pdf');
-        
+
         // 2. Attach Signed Contract (if exists)
         $contract = $this->prospect->contracts()->where('status', 'signed')->latest()->first();
-        
+
         if (!$contract && $this->prospect->project) {
             $contract = $this->prospect->project->latestContract;
         }

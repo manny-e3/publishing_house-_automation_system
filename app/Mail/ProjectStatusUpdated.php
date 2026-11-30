@@ -3,12 +3,13 @@
 namespace App\Mail;
 
 use App\Models\Project;
+use App\Traits\UsesCustomEmailTemplate;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 
 class ProjectStatusUpdated extends Mailable
 {
-    use SerializesModels;
+    use SerializesModels, UsesCustomEmailTemplate;
 
     public $project;
     public $newStatus;
@@ -30,6 +31,19 @@ class ProjectStatusUpdated extends Mailable
     {
         $friendlyStatus = ucwords(str_replace('_', ' ', $this->newStatus));
         $messageBody = $this->statusMessages[$this->newStatus] ?? 'Your project status has been updated to ' . $friendlyStatus;
+
+        $custom = $this->resolveCustomTemplate('project_status_updated', [
+            'author_name' => $this->project->prospect->name ?? '',
+            'book_title' => $this->project->prospect->book_title ?? '',
+            'status_name' => $friendlyStatus,
+            'message_body' => $messageBody,
+        ]);
+
+        if ($custom) {
+            return $this->subject($custom['subject'])
+                        ->view('emails.dynamic')
+                        ->with(['body' => $custom['body']]);
+        }
 
         return $this->subject('Update on your book: ' . $this->project->prospect->book_title)
                     ->view('emails.project_status_updated')

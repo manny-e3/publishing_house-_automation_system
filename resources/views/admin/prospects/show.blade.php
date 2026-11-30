@@ -198,20 +198,23 @@
                                         </div>
                                         @endif
                                         @if(!empty($prospect->social_links) && is_array($prospect->social_links))
-                                        <div class="col-12 text-sm border-top pt-2">
+                                        <div class="col-12 text-sm border-top pt-3 pb-2">
                                             <div class="form-group mb-0">
-                                                <span class="sub-text text-xs uppercase tracking-widest">Author Social Links</span>
-                                                <div class="d-flex flex-wrap gap-2 mt-1">
+                                                <span class="sub-text text-xs uppercase tracking-widest d-block mb-2">Author Social Links</span>
+                                                <div class="d-flex flex-wrap gap-2">
                                                     @foreach($prospect->social_links as $network => $url)
                                                         @if(!empty($url))
-                                                            <a href="{{ $url }}" target="_blank" class="badge bg-light text-dark border"><em class="icon ni ni-globe"></em> {{ ucfirst($network) }}: {{ $url }}</a>
+                                                            <a href="{{ $url }}" target="_blank" rel="noopener noreferrer" class="badge bg-light text-dark border d-inline-flex align-items-center gap-1 px-2 py-1 text-decoration-none">
+                                                                <em class="icon ni ni-globe text-primary"></em>
+                                                                <span><strong>{{ ucfirst($network) }}:</strong> {{ $url }}</span>
+                                                            </a>
                                                         @endif
                                                     @endforeach
                                                 </div>
                                             </div>
                                         </div>
                                         @endif
-                                        <div class="col-12 text-sm border-top pt-2">
+                                        <div class="col-12 text-sm border-top pt-3">
                                             <div class="form-group mb-0">
                                                <span class="sub-text text-xs italic">Submission IP: {{ $prospect->ip_address }} &bull; Marketing Consent: {{ $prospect->marketing_opt_in ? 'Opted In (Subscribed)' : 'No' }}</span>
                                             </div>

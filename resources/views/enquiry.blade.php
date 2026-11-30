@@ -82,7 +82,8 @@
                 </div>
 
                 <!-- Currency Localisation Control Toggle (Point 4: Geo-IP Priority Nigeria) -->
-                <div class="bg-white p-2 rounded-lg border border-gray-200 shadow-sm self-start md:self-auto flex items-center space-x-2">
+                <div x-show="publishingOption === 'hybrid'" x-transition.opacity.duration.200ms
+                     class="bg-white p-2 rounded-lg border border-gray-200 shadow-sm self-start md:self-auto flex items-center space-x-2">
                     <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider pl-2">Currency:</span>
                     <button type="button" @click="setCurrency('NGN')" 
                             :class="currency === 'NGN' ? 'bg-brand-terracotta text-white font-bold' : 'text-gray-600 hover:bg-gray-100'"
@@ -554,9 +555,9 @@
                                     <div>✓ Standard author royalty & advance contract</div>
                                     <div>✓ Commercial print & worldwide distribution</div>
                                 </div>
-                                <p class="text-[11px] text-emerald-700 italic">
+                                <!-- <p class="text-[11px] text-emerald-700 italic">
                                     Our acquisitions team will evaluate your synopsis and excerpt. Acceptance decisions are rendered within 5 to 10 business days.
-                                </p>
+                                </p> -->
                             </div>
                         </template>
 
@@ -669,13 +670,6 @@
                                 </template>
                             </div>
                         </template>
-
-                        <!-- Legal Disclaimer Notice (Point 3) -->
-                        <div class="pt-4 border-t border-gray-100">
-                            <p class="text-[11px] text-gray-400 italic leading-relaxed">
-                                {{ $disclaimer }}
-                            </p>
-                        </div>
 
                     </div>
                 </div>

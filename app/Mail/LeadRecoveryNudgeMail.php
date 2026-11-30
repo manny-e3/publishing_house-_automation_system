@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Models\Prospect;
+use App\Traits\UsesCustomEmailTemplate;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
@@ -10,7 +11,7 @@ use Illuminate\Queue\SerializesModels;
 
 class LeadRecoveryNudgeMail extends Mailable
 {
-    use SerializesModels;
+    use SerializesModels, UsesCustomEmailTemplate;
 
     public $prospect;
     public $tone;
@@ -21,8 +22,26 @@ class LeadRecoveryNudgeMail extends Mailable
         $this->tone = $tone;
     }
 
+    protected function getCustomTemplate(): ?array
+    {
+        $firstName = explode(' ', trim($this->prospect->name))[0] ?? 'Author';
+
+        return $this->resolveCustomTemplate('lead_recovery_nudge', [
+            'author_name' => $this->prospect->name ?? '',
+            'first_name' => $firstName,
+            'book_title' => $this->prospect->book_title ?? '',
+            'tone' => $this->tone,
+            'resume_url' => url('/enquiry?resume=' . $this->prospect->id),
+        ]);
+    }
+
     public function envelope(): Envelope
     {
+        $custom = $this->getCustomTemplate();
+        if ($custom) {
+            return new Envelope(subject: $custom['subject']);
+        }
+
         $firstName = explode(' ', trim($this->prospect->name))[0] ?? 'Author';
 
         if ($this->tone === 'casual') {
@@ -38,6 +57,11 @@ class LeadRecoveryNudgeMail extends Mailable
 
     public function content(): Content
     {
+        $custom = $this->getCustomTemplate();
+        if ($custom) {
+            return new Content(view: 'emails.dynamic', with: ['body' => $custom['body']]);
+        }
+
         return new Content(
             view: 'emails.lead_recovery_nudge',
             with: [
@@ -53,4 +77,3 @@ class LeadRecoveryNudgeMail extends Mailable
         return [];
     }
 }
-

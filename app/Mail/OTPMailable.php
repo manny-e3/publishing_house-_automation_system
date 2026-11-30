@@ -2,12 +2,13 @@
 
 namespace App\Mail;
 
+use App\Traits\UsesCustomEmailTemplate;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 
 class OTPMailable extends Mailable
 {
-    use SerializesModels;
+    use SerializesModels, UsesCustomEmailTemplate;
 
     public $otp;
 
@@ -18,15 +19,14 @@ class OTPMailable extends Mailable
 
     public function build()
     {
-        $template = \App\Models\EmailTemplate::where('key', 'otp_verification')->first();
-        
-        if ($template) {
-            $subject = str_replace('{otp}', $this->otp, $template->subject);
-            $body = str_replace('{otp}', $this->otp, $template->body);
+        $custom = $this->resolveCustomTemplate('otp_verification', [
+            'otp' => $this->otp,
+        ]);
 
-            return $this->subject($subject)
+        if ($custom) {
+            return $this->subject($custom['subject'])
                         ->view('emails.dynamic')
-                        ->with(['body' => $body]);
+                        ->with(['body' => $custom['body']]);
         }
 
         return $this->subject('Verify Your Login - Griots Hybrid')

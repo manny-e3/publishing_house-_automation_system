@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="{{ asset('assets/css/dashlite.css') }}">
     <link id="skin-default" rel="stylesheet" href="{{ asset('assets/css/theme.css') }}">
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    @stack('styles')
 </head>
 
 <body class="nk-body bg-lighter npc-general has-sidebar">
@@ -189,7 +190,7 @@
                                             <a href="{{ route('admin.settings.pricing') }}" class="nk-menu-link"><span class="nk-menu-text">Pricing Matrix</span></a>
                                         </li>
                                         <li class="nk-menu-item">
-                                            <a href="{{ route('admin.settings.criteria') }}" class="nk-menu-link"><span class="nk-menu-text">Review Criteria</span></a>
+                                            <a href="{{ route('admin.settings.criteria') }}" class="nk-menu-link"><span class="nk-menu-text">Review Criteria & Checklists</span></a>
                                         </li>
                                         <li class="nk-menu-item">
                                             <a href="{{ route('admin.settings.global') }}" class="nk-menu-link"><span class="nk-menu-text">Global Branding</span></a>

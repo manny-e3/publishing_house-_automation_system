@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Prospect;
 use App\Models\AuditLog;
 use App\Models\User;
+use App\Models\WorkflowChecklistItem;
 use App\Mail\ExecutiveBoardAlertMail;
 use App\Mail\ProductionReadyAuthorMail;
 use App\Mail\ProductionReadyInternalAlert;
@@ -39,6 +40,22 @@ class WorkflowChecklistService
         'dummy_copy_editing_2' => 'Dummy Copy Editing 2',
         'dummy_copy_editing_3' => 'Dummy Copy Editing 3',
     ];
+
+    /**
+     * Retrieve active checklist tasks for a stage ('acquisition' or 'editorial') from DB,
+     * falling back to hardcoded defaults if no records have been seeded yet.
+     */
+    public function getTasksForStage(string $stage): array
+    {
+        if (\Illuminate\Support\Facades\Schema::hasTable('workflow_checklist_items') && WorkflowChecklistItem::where('stage', $stage)->exists()) {
+            return WorkflowChecklistItem::forStage($stage)
+                ->active()
+                ->pluck('label', 'key')
+                ->toArray();
+        }
+
+        return $stage === 'acquisition' ? self::ACQUISITION_TASKS : self::EDITORIAL_TASKS;
+    }
 
     /**
      * Toggle or set the state of a checklist task with audit trail.

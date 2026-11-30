@@ -5,6 +5,7 @@ namespace App\Mail;
 use App\Models\Prospect;
 use App\Models\User;
 use App\Models\Contract;
+use App\Traits\UsesCustomEmailTemplate;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
@@ -15,7 +16,7 @@ use Illuminate\Support\Str;
 
 class TraditionalManuscriptAcceptedMail extends Mailable
 {
-    use SerializesModels;
+    use SerializesModels, UsesCustomEmailTemplate;
 
     public $prospect;
     public $user;
@@ -30,15 +31,35 @@ class TraditionalManuscriptAcceptedMail extends Mailable
         $this->contract = $contract;
     }
 
+    protected function getCustomTemplate(): ?array
+    {
+        return $this->resolveCustomTemplate('traditional_manuscript_accepted', [
+            'author_name' => $this->prospect->name ?? '',
+            'book_title' => $this->prospect->book_title ?? '',
+            'portal_link' => route('portal.author.index'),
+            'login_link' => route('login'),
+            'contract_link' => $this->contract ? route('author.contracts.show', $this->contract->id) : route('portal.author.index'),
+            'user_email' => $this->user->email ?? '',
+            'password' => $this->password ?? 'Use your existing account password',
+        ]);
+    }
+
     public function envelope(): Envelope
     {
+        $custom = $this->getCustomTemplate();
+
         return new Envelope(
-            subject: 'Congratulations! Your Manuscript has been Accepted for Traditional Publishing - Griots Lounge',
+            subject: $custom['subject'] ?? 'Congratulations! Your Manuscript has been Accepted for Traditional Publishing - Griots Lounge',
         );
     }
 
     public function content(): Content
     {
+        $custom = $this->getCustomTemplate();
+        if ($custom) {
+            return new Content(view: 'emails.dynamic', with: ['body' => $custom['body']]);
+        }
+
         return new Content(
             view: 'emails.traditional_manuscript_accepted',
             with: [
@@ -48,7 +69,7 @@ class TraditionalManuscriptAcceptedMail extends Mailable
                 'contract' => $this->contract,
                 'portalLink' => route('portal.author.index'),
                 'loginLink' => route('login'),
-                'contractLink' => $this->contract ? route('contracts.show', $this->contract->id) : route('portal.author.index'),
+                'contractLink' => $this->contract ? route('author.contracts.show', $this->contract->id) : route('portal.author.index'),
             ]
         );
     }
@@ -67,4 +88,3 @@ class TraditionalManuscriptAcceptedMail extends Mailable
         return [];
     }
 }
-

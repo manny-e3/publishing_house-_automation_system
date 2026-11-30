@@ -30,14 +30,14 @@ class EditorialDashboardController extends Controller
             ->orderBy('updated_at', 'desc')
             ->paginate(15);
 
-        $editorialTasks = WorkflowChecklistService::EDITORIAL_TASKS;
+        $editorialTasks = $this->checklistService->getTasksForStage('editorial');
 
         return view('dashboards.editorial', compact('manuscripts', 'editorialTasks'));
     }
 
     public function show(Prospect $prospect)
     {
-        $editorialTasks = WorkflowChecklistService::EDITORIAL_TASKS;
+        $editorialTasks = $this->checklistService->getTasksForStage('editorial');
         $progress = $this->checklistService->calculateProgress($prospect, $editorialTasks);
         $gate1Cleared = $this->checklistService->isGate1Cleared($prospect);
         $regressionAlert = !empty($prospect->metadata_file['regression_alert']);
@@ -55,8 +55,9 @@ class EditorialDashboardController extends Controller
     {
         $taskKey = $request->input('task_key');
         $completed = $request->boolean('completed');
+        $editorialTasks = $this->checklistService->getTasksForStage('editorial');
 
-        if (!array_key_exists($taskKey, WorkflowChecklistService::EDITORIAL_TASKS)) {
+        if (!array_key_exists($taskKey, $editorialTasks)) {
             return response()->json(['error' => 'Invalid editorial task key'], 400);
         }
 

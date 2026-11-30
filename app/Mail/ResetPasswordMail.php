@@ -2,14 +2,14 @@
 
 namespace App\Mail;
 
-use App\Models\EmailTemplate;
 use App\Models\User;
+use App\Traits\UsesCustomEmailTemplate;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 
 class ResetPasswordMail extends Mailable
 {
-    use SerializesModels;
+    use SerializesModels, UsesCustomEmailTemplate;
 
     public $user;
     public $resetUrl;
@@ -22,23 +22,15 @@ class ResetPasswordMail extends Mailable
 
     public function build()
     {
-        $template = EmailTemplate::where('key', 'password_reset')->first();
+        $custom = $this->resolveCustomTemplate('password_reset', [
+            'user_name' => $this->user->name,
+            'reset_url' => $this->resetUrl,
+        ]);
 
-        if ($template) {
-            $subject = str_replace(
-                ['{user_name}', '{reset_url}'],
-                [$this->user->name, $this->resetUrl],
-                $template->subject
-            );
-            $body = str_replace(
-                ['{user_name}', '{reset_url}'],
-                [$this->user->name, $this->resetUrl],
-                $template->body
-            );
-
-            return $this->subject($subject)
+        if ($custom) {
+            return $this->subject($custom['subject'])
                         ->view('emails.dynamic')
-                        ->with(['body' => $body]);
+                        ->with(['body' => $custom['body']]);
         }
 
         return $this->subject('Reset Your Password - Griots Hybrid')
@@ -49,4 +41,3 @@ class ResetPasswordMail extends Mailable
                     ]);
     }
 }
-
