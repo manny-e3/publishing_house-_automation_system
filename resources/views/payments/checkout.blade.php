@@ -136,17 +136,20 @@
 
                 <!-- Flexible Payment Option Selection: Minimum Initial Deposit vs Full Payment -->
                 @if($hasPartialOption)
-                <div class="mb-6">
-                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">
+                <div class="mb-6" style="margin-bottom: 1.5rem;">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-2" style="display: block; margin-bottom: 0.5rem;">
                         Choose Payment Amount
                     </label>
-                    <div class="grid grid-cols-2 gap-2 p-1.5 bg-gray-50 rounded-2xl border border-gray-200">
+                    <div class="bg-gray-50 rounded-2xl border border-gray-200"
+                         style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 6px; align-items: stretch;">
                         <!-- Option 1: Minimum Deposit -->
                         <button type="button" 
                                 @click="amountType = 'deposit'; amount = minDepositAmount"
                                 :class="amountType === 'deposit' ? 'bg-[#00382B] text-white shadow-md' : 'text-gray-700 hover:text-gray-900 bg-transparent'"
-                                :style="amountType === 'deposit' ? 'background-color: #00382B !important; color: #FFFFFF !important;' : ''"
-                                class="py-2.5 px-3 rounded-xl text-center transition-all">
+                                :style="amountType === 'deposit'
+                                    ? 'display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; margin: 0; padding: 10px 12px; border: 0; border-radius: 12px; background-color: #00382B !important; color: #FFFFFF !important;'
+                                    : 'display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; margin: 0; padding: 10px 12px; border: 0; border-radius: 12px; background-color: transparent; color: #374151;'"
+                                class="rounded-xl text-center transition-all">
                             <span class="block text-[11px] uppercase tracking-wider font-semibold opacity-80" :style="amountType === 'deposit' ? 'color: #FFFFFF !important;' : ''">Initial Deposit ({{ $minDepositPercent }}%)</span>
                             <span class="block text-sm sm:text-base font-serif font-bold mt-0.5" :style="amountType === 'deposit' ? 'color: #FFFFFF !important;' : ''">
                                 {{ $currencySymbol }}{{ number_format($minDepositAmount, 2) }}
@@ -157,15 +160,17 @@
                         <button type="button" 
                                 @click="amountType = 'full'; amount = totalAmount"
                                 :class="amountType === 'full' ? 'bg-[#00382B] text-white shadow-md' : 'text-gray-700 hover:text-gray-900 bg-transparent'"
-                                :style="amountType === 'full' ? 'background-color: #00382B !important; color: #FFFFFF !important;' : ''"
-                                class="py-2.5 px-3 rounded-xl text-center transition-all">
+                                :style="amountType === 'full'
+                                    ? 'display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; margin: 0; padding: 10px 12px; border: 0; border-radius: 12px; background-color: #00382B !important; color: #FFFFFF !important;'
+                                    : 'display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; margin: 0; padding: 10px 12px; border: 0; border-radius: 12px; background-color: transparent; color: #374151;'"
+                                class="rounded-xl text-center transition-all">
                             <span class="block text-[11px] uppercase tracking-wider font-semibold opacity-80" :style="amountType === 'full' ? 'color: #FFFFFF !important;' : ''">Full Balance (100%)</span>
                             <span class="block text-sm sm:text-base font-serif font-bold mt-0.5" :style="amountType === 'full' ? 'color: #FFFFFF !important;' : ''">
                                 {{ $currencySymbol }}{{ number_format($remainingBalance, 2) }}
                             </span>
                         </button>
                     </div>
-                    <div class="text-[11px] text-gray-500 mt-2 px-1 text-center">
+                    <div class="text-[11px] text-gray-500 mt-2.5 px-1 text-center" style="margin-top: 10px; display: block;">
                         <span x-show="amountType === 'deposit'" class="text-emerald-700 font-medium">
                             &check; Paying the {{ $minDepositPercent }}% initial deposit activates full editorial &amp; design production immediately.
                         </span>
@@ -187,9 +192,10 @@
                         </span>
                     </div>
 
-                    <div class="grid {{ $availableGateways->count() === 1 ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2' }} gap-2.5">
+                    <div class="grid {{ $availableGateways->count() === 1 ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2' }} gap-2.5" style="align-items: stretch;">
                         @foreach($availableGateways as $gw)
                         <label class="relative flex flex-col p-4 rounded-2xl border cursor-pointer transition-all text-left"
+                               style="display: flex; flex-direction: column; justify-content: space-between; margin: 0; height: 100%; box-sizing: border-box;"
                                :class="gateway === '{{ $gw->slug }}' 
                                     ? 'border-[#00382B] bg-[#F4F9F6] ring-2 ring-[#00382B]/20 shadow-sm' 
                                     : 'border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50/50'">
