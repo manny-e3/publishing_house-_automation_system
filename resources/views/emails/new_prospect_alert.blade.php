@@ -36,7 +36,7 @@
             </div>
 
             <p style="margin-top: 30px; text-align: center;">
-                <a href="{{ $url }}" class="button">Review Manuscript Excerpt</a>
+                <a href="{{ $url }}" class="button" style="display: inline-block; padding: 12px 24px; background-color: #00382B; color: #ffffff !important; text-decoration: none; border-radius: 4px; font-weight: bold;"><span style="color: #ffffff;">Review Manuscript Excerpt</span></a>
             </p>
         </div>
         <div class="footer">

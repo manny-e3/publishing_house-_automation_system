@@ -46,7 +46,7 @@
             Your publishing agreement has been prepared and attached to this email. You can also review and digitally execute the contract directly inside your Author Portal.
         </p>
         <div style="text-align: center;">
-            <a href="{{ $contractLink }}" class="btn" style="background-color: #00382B; color: #ffffff; padding: 12px 28px; text-decoration: none; border-radius: 4px; font-weight: 600; display: inline-block;">
+            <a href="{{ $contractLink }}" class="btn" style="background-color: #00382B; color: #ffffff !important; padding: 12px 28px; text-decoration: none; border-radius: 4px; font-weight: 600; display: inline-block;">
                 Review & Sign Publishing Contract &rarr;
             </a>
         </div>

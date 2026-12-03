@@ -25,7 +25,7 @@ Payment Confirmation
 </table>
 
 <p style="margin-top: 30px; text-align: center;">
-    <a href="{{ route('author.dashboard') }}" style="display: inline-block; padding: 12px 24px; background-color: #0f172a; color: #ffffff; text-decoration: none; border-radius: 4px; font-weight: bold;">GO TO DASHBOARD</a>
+    <a href="{{ route('author.dashboard') }}" style="display: inline-block; padding: 12px 24px; background-color: #0f172a; color: #ffffff !important; text-decoration: none; border-radius: 4px; font-weight: bold;">GO TO DASHBOARD</a>
 </p>
 
 <p style="margin-top: 30px;">Best regards,<br>The Archive Team</p>

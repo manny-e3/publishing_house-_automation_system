@@ -43,7 +43,7 @@
             </div>
 
             <p style="text-align: center; margin-top: 40px;">
-                <a href="{{ route('login') }}" class="button">Access Author Portal</a>
+                <a href="{{ route('login') }}" class="button" style="display: inline-block; padding: 12px 24px; background-color: #00382B; color: #ffffff !important; text-decoration: none; border-radius: 4px; font-weight: bold; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase;"><span style="color: #ffffff;">Access Author Portal</span></a>
             </p>
 
             <p style="margin-top: 40px; font-size: 14px; color: #6b7280;"><em>For security reasons, we recommend changing your password immediately upon your first login.</em></p>

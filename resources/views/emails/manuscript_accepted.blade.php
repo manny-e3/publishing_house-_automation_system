@@ -42,7 +42,7 @@
             @endif
         </div>
         <div style="text-align: center; margin-top: 15px;">
-            <a href="{{ $loginLink }}" class="btn" style="background-color: #00382B; color: #ffffff; padding: 10px 22px; text-decoration: none; border-radius: 4px; font-weight: 600; display: inline-block; font-size: 13px;">
+            <a href="{{ $loginLink }}" class="btn" style="background-color: #00382B; color: #ffffff !important; padding: 10px 22px; text-decoration: none; border-radius: 4px; font-weight: 600; display: inline-block; font-size: 13px;">
                 Log In to Author Portal &rarr;
             </a>
         </div>
@@ -55,7 +55,7 @@
             Your production invoice has been attached to this email. You can lock in your editorial slot and begin production immediately by completing your initial deposit via our secure payment gateway:
         </p>
         <div style="text-align: center; margin: 20px 0;">
-            <a href="{{ $checkoutLink }}" class="btn" style="background-color: #00382B; color: #ffffff; padding: 12px 28px; text-decoration: none; border-radius: 4px; font-weight: 600; display: inline-block;">
+            <a href="{{ $checkoutLink }}" class="btn" style="background-color: #00382B; color: #ffffff !important; padding: 12px 28px; text-decoration: none; border-radius: 4px; font-weight: 600; display: inline-block;">
                 Proceed to Secure Payment Checkout &rarr;
             </a>
         </div>

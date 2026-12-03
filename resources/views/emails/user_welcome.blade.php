@@ -43,7 +43,7 @@
             </div>
 
             <p style="text-align: center; margin-top: 40px;">
-                <a href="{{ route('admin.login') }}" class="button">Log In to Staff Console</a>
+                <a href="{{ route('admin.login') }}" class="button" style="display: inline-block; padding: 12px 24px; background-color: #0f172a; color: #ffffff !important; text-decoration: none; border-radius: 2px; font-weight: bold; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase;"><span style="color: #ffffff;">Log In to Staff Console</span></a>
             </p>
 
             <p style="margin-top: 40px; font-size: 14px; color: #6b7280;"><em>For security reasons, please change your password immediately upon your first login through your profile settings.</em></p>

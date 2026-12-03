@@ -31,7 +31,7 @@
     </ul>
 
     <div style="text-align: center; margin: 30px 0;">
-        <a href="{{ $portalUrl }}" class="btn" style="background-color: #00382B; color: #ffffff; padding: 12px 28px; text-decoration: none; border-radius: 4px; font-weight: 600; display: inline-block;">
+        <a href="{{ $portalUrl }}" class="btn" style="background-color: #00382B; color: #ffffff !important; padding: 12px 28px; text-decoration: none; border-radius: 4px; font-weight: 600; display: inline-block;">
             Access Author Portal &rarr;
         </a>
     </div>

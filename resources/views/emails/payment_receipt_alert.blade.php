@@ -30,7 +30,7 @@
             </div>
 
             <p style="margin-top: 30px; text-align: center;">
-                <a href="{{ route('admin.invoices.show', $invoice->id) }}" class="button">View Invoice Details</a>
+                <a href="{{ route('admin.invoices.show', $invoice->id) }}" class="button" style="display: inline-block; padding: 12px 24px; background-color: #00382B; color: #ffffff !important; text-decoration: none; border-radius: 4px; font-weight: bold;"><span style="color: #ffffff;">View Invoice Details</span></a>
             </p>
         </div>
         <div class="footer">

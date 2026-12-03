@@ -66,7 +66,7 @@
     </ul>
 
     <div style="text-align: center; margin: 30px 0;">
-        <a href="{{ $distributionUrl }}" class="btn" style="background-color: #00382B; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 4px; font-weight: 600; display: inline-block;">
+        <a href="{{ $distributionUrl }}" class="btn" style="background-color: #00382B; color: #ffffff !important; padding: 12px 24px; text-decoration: none; border-radius: 4px; font-weight: 600; display: inline-block;">
             Open Print & Distribution Desk &rarr;
         </a>
     </div>

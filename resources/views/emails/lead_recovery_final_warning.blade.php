@@ -35,7 +35,7 @@
     </ul>
 
     <div style="text-align: center; margin: 32px 0;">
-        <a href="{{ $resumeUrl }}" style="display: inline-block; background-color: #b91c1c; color: #ffffff; font-weight: 700; font-size: 16px; padding: 14px 36px; text-decoration: none; border-radius: 6px; box-shadow: 0 4px 6px -1px rgba(185, 28, 28, 0.3);">
+        <a href="{{ $resumeUrl }}" style="display: inline-block; background-color: #b91c1c; color: #ffffff !important; font-weight: 700; font-size: 16px; padding: 14px 36px; text-decoration: none; border-radius: 6px; box-shadow: 0 4px 6px -1px rgba(185, 28, 28, 0.3);">
             Secure Your Production Slot Now &rarr;
         </a>
     </div>

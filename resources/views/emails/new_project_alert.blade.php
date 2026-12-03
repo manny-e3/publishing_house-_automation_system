@@ -36,7 +36,7 @@
             <p>Please log in to the admin dashboard to review the manuscript files and initiate the editing process.</p>
 
             <p style="margin-top: 30px; text-align: center;">
-                <a href="{{ route('admin.dashboard') }}" class="button">Go to Dashboard</a>
+                <a href="{{ route('admin.dashboard') }}" class="button" style="display: inline-block; padding: 12px 24px; background-color: #00382B; color: #ffffff !important; text-decoration: none; border-radius: 4px; font-weight: bold;"><span style="color: #ffffff;">Go to Dashboard</span></a>
             </p>
         </div>
         <div class="footer">

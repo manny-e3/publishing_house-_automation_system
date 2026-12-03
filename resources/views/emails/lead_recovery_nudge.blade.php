@@ -58,7 +58,7 @@
     </div>
 
     <div style="text-align: center; margin: 30px 0;">
-        <a href="{{ $resumeUrl }}" style="display: inline-block; background-color: #033d32; color: #ffffff; font-weight: 600; font-size: 16px; padding: 14px 32px; text-decoration: none; border-radius: 6px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);">
+        <a href="{{ $resumeUrl }}" style="display: inline-block; background-color: #033d32; color: #ffffff !important; font-weight: 600; font-size: 16px; padding: 14px 32px; text-decoration: none; border-radius: 6px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);">
             Complete Your Publishing Submission &rarr;
         </a>
     </div>
