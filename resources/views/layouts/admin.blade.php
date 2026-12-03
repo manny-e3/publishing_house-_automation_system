@@ -50,7 +50,7 @@
                                     <h6 class="overline-title text-primary-alt">Publishing Operations</h6>
                                 </li>
 
-                                @hasanyrole('admin|acquisition_admin|acquisitions|legal')
+                                @hasanyrole('admin|acquisition_admin|acquisitions|legal|editorial')
                                 <li class="nk-menu-item has-sub">
                                     <a href="#" class="nk-menu-link nk-menu-toggle">
                                         <span class="nk-menu-icon"><em class="icon ni ni-file-check"></em></span>
@@ -58,14 +58,13 @@
                                     </a>
                                     <ul class="nk-menu-sub">
                                         <li class="nk-menu-item">
-                                            <a href="{{ route('dashboard.acquisition.index') }}" class="nk-menu-link"><span class="nk-menu-text">Vetting Queue & Triage</span></a>
+                                            <a href="{{ route('dashboard.acquisition.index') }}" class="nk-menu-link"><span class="nk-menu-text">Vetting &amp; Submissions</span></a>
                                         </li>
-                                        <li class="nk-menu-item">
-                                            <a href="{{ route('admin.prospects.index') }}" class="nk-menu-link"><span class="nk-menu-text">Prospect Submissions</span></a>
-                                        </li>
+                                        @hasanyrole('admin|acquisition_admin|acquisitions|legal')
                                         <li class="nk-menu-item">
                                             <a href="{{ route('admin.contracts.index') }}" class="nk-menu-link"><span class="nk-menu-text">Legal & Contracts</span></a>
                                         </li>
+                                        @endrole
                                     </ul>
                                 </li>
                                 @endrole
@@ -162,6 +161,12 @@
                                 @endrole
 
                                 @hasrole('admin')
+                                <li class="nk-menu-item {{ request()->routeIs('admin.customers.*') ? 'active' : '' }}">
+                                    <a href="{{ route('admin.customers.index') }}" class="nk-menu-link">
+                                        <span class="nk-menu-icon"><em class="icon ni ni-user-list"></em></span>
+                                        <span class="nk-menu-text">Customers & Authors</span>
+                                    </a>
+                                </li>
                                 <li class="nk-menu-item has-sub">
                                     <a href="#" class="nk-menu-link nk-menu-toggle">
                                         <span class="nk-menu-icon"><em class="icon ni ni-users"></em></span>

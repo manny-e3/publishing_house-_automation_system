@@ -49,4 +49,9 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    public function prospects(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Prospect::class);
+    }
 }

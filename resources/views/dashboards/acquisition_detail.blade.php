@@ -31,78 +31,36 @@
         @endif
 
         <div class="row g-gs">
-            <!-- Left Column: Acquisition Checklist & ISBN -->
+            <!-- Left Column: Unified Acquisitions Review, Checklist & Post-Payment ISBN -->
             <div class="col-lg-7">
-                <div class="card card-bordered mb-4">
-                    <div class="card-inner">
-                        <div class="card-title-group mb-3">
-                            <div class="card-title">
-                                <h5 class="title">Acquisition Checklist ({{ count($acquisitionTasks) }} Core Gates)</h5>
-                            </div>
-                            <div class="card-tools">
-                                <span class="badge bg-primary">{{ $progress['completed'] }} of {{ $progress['total'] }} Done ({{ $progress['percentage'] }}%)</span>
-                            </div>
-                        </div>
+                @include('partials.acquisition_review_and_checklist')
 
-                        <div class="progress progress-sm mb-4">
-                            <div class="progress-bar bg-primary" data-progress="{{ $progress['percentage'] }}" style="width: {{ $progress['percentage'] }}%;"></div>
-                        </div>
-
-                        <div class="list-group list-group-flush border rounded" x-data="{
-                            toggleTask(key, checked) {
-                                fetch('{{ route('dashboard.acquisition.task.toggle', $prospect->id) }}', {
-                                    method: 'POST',
-                                    headers: {
-                                        'Content-Type': 'application/json',
-                                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                                    },
-                                    body: JSON.stringify({ task_key: key, completed: checked })
-                                }).then(r => r.json()).then(data => {
-                                    window.location.reload();
-                                });
-                            }
-                        }">
-                            @foreach($acquisitionTasks as $key => $title)
-                                @php $isDone = !empty($prospect->checklist_progress[$key]['completed']); @endphp
-                                <div class="list-group-item d-flex justify-content-between align-items-center py-3">
-                                    <div class="custom-control custom-checkbox">
-                                        <input type="checkbox" class="custom-control-input" id="task_{{ $key }}" 
-                                            {{ $isDone ? 'checked' : '' }}
-                                            @change="toggleTask('{{ $key }}', $event.target.checked)">
-                                        <label class="custom-control-label fw-bold {{ $isDone ? 'text-decoration-line-through text-muted' : '' }}" for="task_{{ $key }}">
-                                            {{ $title }}
-                                        </label>
-                                    </div>
-                                    @if($isDone)
-                                        <span class="badge bg-success-dim text-success">
-                                            <em class="icon ni ni-check"></em> Verified
-                                        </span>
-                                    @else
-                                        <span class="badge bg-light text-muted">Pending</span>
-                                    @endif
-                                </div>
-                            @endforeach
-                        </div>
-                    </div>
-                </div>
-
-                <!-- ISBN Assignment Card -->
+                @if(!empty($canManageFullAcquisition))
+                <!-- ISBN Assignment Card (Unlocked only after Author Payment) -->
                 <div class="card card-bordered">
                     <div class="card-inner">
-                        <h5 class="title mb-3">Assign International Standard Book Number (ISBN)</h5>
-                        <p class="text-muted small mb-3">
-                            Once assigned by the National Library or publishing registrar, enter the official 13-digit ISBN. This completes both the ISBN application and registry checklist tasks.
-                        </p>
-                        <form action="{{ route('dashboard.acquisition.isbn.assign', $prospect->id) }}" method="POST">
-                            @csrf
-                            <div class="input-group">
-                                <span class="input-group-text"><em class="icon ni ni-property-add"></em></span>
-                                <input type="text" name="isbn" class="form-control" placeholder="e.g. 978-978-789-012-3" value="{{ $prospect->metadata_file['isbn'] ?? '' }}" required>
-                                <button type="submit" class="btn btn-primary">Save & Register ISBN</button>
+                        <h5 class="title mb-2">Assign International Standard Book Number (ISBN)</h5>
+                        @if($isPaid)
+                            <p class="text-muted small mb-3">
+                                Payment verified. Once assigned by the National Library or publishing registrar, enter the official 13-digit ISBN. This completes both the ISBN application and registry checklist tasks.
+                            </p>
+                            <form action="{{ route('dashboard.acquisition.isbn.assign', $prospect->id) }}" method="POST">
+                                @csrf
+                                <div class="input-group">
+                                    <span class="input-group-text"><em class="icon ni ni-property-add"></em></span>
+                                    <input type="text" name="isbn" class="form-control" placeholder="e.g. 978-978-789-012-3" value="{{ $prospect->metadata_file['isbn'] ?? '' }}" required>
+                                    <button type="submit" class="btn btn-primary">Save & Register ISBN</button>
+                                </div>
+                            </form>
+                        @else
+                            <div class="alert alert-light border text-muted small mb-0">
+                                <em class="icon ni ni-lock me-1"></em>
+                                <strong>Awaiting Author Payment:</strong> ISBN application and metadata registration will unlock automatically once the author's payment is confirmed.
                             </div>
-                        </form>
+                        @endif
                     </div>
                 </div>
+                @endif
             </div>
 
             <!-- Right Column: Metadata & Raw Manuscript -->
@@ -147,6 +105,7 @@
                                 <td class="text-muted">Genre:</td>
                                 <td class="fw-bold">{{ $prospect->genre }}</td>
                             </tr>
+                            @if(!empty($canManageFullAcquisition))
                             <tr>
                                 <td class="text-muted">Payment Status:</td>
                                 <td>
@@ -162,15 +121,41 @@
                                     @endif
                                 </td>
                             </tr>
+                            @endif
                         </table>
 
                         <hr>
 
-                        <h6 class="title mb-2">Raw Manuscript File</h6>
+                        <h6 class="title mb-2">Protected Manuscript Access</h6>
                         @if($prospect->manuscript_file_path || $prospect->excerpt_file_path)
-                            <a href="{{ route('dashboard.acquisition.download_manuscript', $prospect->id) }}" class="btn btn-outline-primary w-100" target="_blank">
-                                <em class="icon ni ni-download"></em> Download Raw Manuscript
+                            @php
+                                $canDownloadRaw = \App\Http\Controllers\ManuscriptViewerController::canDownloadRaw($prospect);
+                                $staffUnlocked = !empty($prospect->metadata_file['allow_staff_raw_download']);
+                            @endphp
+                            <a href="{{ route('manuscripts.viewer', $prospect->id) }}" class="btn btn-primary w-100 mb-2">
+                                <em class="icon ni ni-eye me-1"></em> Open Secure Manuscript
                             </a>
+
+                            @if($canDownloadRaw)
+                                <a href="{{ route('dashboard.acquisition.download_manuscript', $prospect->id) }}" class="btn btn-outline-secondary btn-sm w-100 mb-2">
+                                    <em class="icon ni ni-download me-1"></em> Download Raw Manuscript
+                                </a>
+                            @else
+                                <div class="text-center small text-muted mb-2">
+                                    <em class="icon ni ni-lock me-1"></em> Raw file download locked by IP protection policy.
+                                </div>
+                            @endif
+
+                            @if(auth()->user()?->hasRole('admin'))
+                                <form action="{{ route('manuscripts.toggle_download', $prospect->id) }}" method="POST" class="m-0">
+                                    @csrf
+                                    <input type="hidden" name="allow" value="{{ $staffUnlocked ? '0' : '1' }}">
+                                    <button type="submit" class="btn btn-xs w-100 {{ $staffUnlocked ? 'btn-outline-danger' : 'btn-outline-warning' }}">
+                                        <em class="icon ni {{ $staffUnlocked ? 'ni-lock' : 'ni-unlock' }} me-1"></em>
+                                        {{ $staffUnlocked ? 'Lock Staff Raw Download' : 'Unlock Staff Raw Download' }}
+                                    </button>
+                                </form>
+                            @endif
                         @else
                             <div class="alert alert-light text-center small text-muted">
                                 No raw document file uploaded yet.

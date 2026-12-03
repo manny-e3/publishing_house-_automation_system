@@ -250,15 +250,16 @@
 
                             <!-- Social Media Profiles (Optional, Point 2 & 5) -->
                             <div class="pt-2">
-                                <label class="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-2">Author Web & Social Media Links (Optional)</label>
+                                <label class="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-1">Author Web &amp; Social Media (Optional)</label>
+                                <p class="text-[11px] text-gray-400 mb-2">Leave blank if none, or just enter your @handle, username, or domain — full URL not required.</p>
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                    <input type="url" name="social_twitter" value="{{ old('social_twitter') }}" placeholder="X / Twitter (https://x.com/username)"
+                                    <input type="text" name="social_twitter" value="{{ old('social_twitter') }}" placeholder="X / Twitter (e.g. @username)"
                                            class="w-full bg-gray-50 border border-gray-200 rounded py-2 px-3 text-xs text-gray-900 focus:bg-white focus:border-brand-terracotta focus:ring-0">
-                                    <input type="url" name="social_instagram" value="{{ old('social_instagram') }}" placeholder="Instagram (https://instagram.com/username)"
+                                    <input type="text" name="social_instagram" value="{{ old('social_instagram') }}" placeholder="Instagram (e.g. @username)"
                                            class="w-full bg-gray-50 border border-gray-200 rounded py-2 px-3 text-xs text-gray-900 focus:bg-white focus:border-brand-terracotta focus:ring-0">
-                                    <input type="url" name="social_linkedin" value="{{ old('social_linkedin') }}" placeholder="LinkedIn profile URL"
+                                    <input type="text" name="social_linkedin" value="{{ old('social_linkedin') }}" placeholder="LinkedIn (e.g. john-doe or link)"
                                            class="w-full bg-gray-50 border border-gray-200 rounded py-2 px-3 text-xs text-gray-900 focus:bg-white focus:border-brand-terracotta focus:ring-0">
-                                    <input type="url" name="social_website" value="{{ old('social_website') }}" placeholder="Personal Website / Blog URL"
+                                    <input type="text" name="social_website" value="{{ old('social_website') }}" placeholder="Website / Blog (e.g. myblog.com)"
                                            class="w-full bg-gray-50 border border-gray-200 rounded py-2 px-3 text-xs text-gray-900 focus:bg-white focus:border-brand-terracotta focus:ring-0">
                                 </div>
                             </div>

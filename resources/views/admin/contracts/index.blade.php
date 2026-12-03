@@ -40,6 +40,7 @@
                         <thead class="table-light">
                             <tr>
                                 <th>Agreement Type</th>
+                                <th>Imprint</th>
                                 <th>Author / Signatory</th>
                                 <th>Project / Book Title</th>
                                 <th>Status</th>
@@ -60,6 +61,9 @@
                                             <em class="icon ni ni-file-text"></em> Submission Terms
                                         </span>
                                     @endif
+                                </td>
+                                <td>
+                                    <span class="badge bg-outline-secondary">{{ $contract->imprintLabel() }}</span>
                                 </td>
                                 <td>
                                     <strong>{{ $contract->prospect->name ?? 'N/A' }}</strong><br>
@@ -95,7 +99,7 @@
                             </tr>
                             @empty
                             <tr>
-                                <td colspan="6" class="text-center py-4 text-muted">
+                                <td colspan="7" class="text-center py-4 text-muted">
                                     <em>No contracts or legal agreements found in the system.</em>
                                 </td>
                             </tr>

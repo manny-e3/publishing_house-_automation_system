@@ -59,7 +59,7 @@ class RoleDashboardGuard
         if ($targetRole) {
             if ($user->hasRole($targetRole)) {
                 $hasAccess = true;
-            } elseif ($targetRole === 'acquisition_admin' && $user->hasRole('acquisitions')) {
+            } elseif ($targetRole === 'acquisition_admin' && $user->hasAnyRole(['acquisitions', 'editorial'])) {
                 $hasAccess = true;
             } elseif ($targetRole === 'author_agent' && ($user->hasRole('author_agent') || $user->hasRole('prospect'))) {
                 $hasAccess = true;

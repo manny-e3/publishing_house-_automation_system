@@ -111,18 +111,27 @@
             </div>
         </div>
 
+        @php $tab = $activeTab ?? 'vetting-queue'; @endphp
+
         <!-- Tables in Tabs -->
         <div class="card card-bordered">
             <ul class="nav nav-tabs nav-tabs-card" role="tablist">
                 <li class="nav-item" role="presentation">
-                    <a class="nav-link active" data-bs-toggle="tab" href="#tab-vetting-queue" role="tab" aria-selected="true">
+                    <a class="nav-link {{ $tab === 'vetting-queue' ? 'active' : '' }}" data-bs-toggle="tab" href="#tab-vetting-queue" role="tab" aria-selected="{{ $tab === 'vetting-queue' ? 'true' : 'false' }}">
                         <em class="icon ni ni-inbox"></em>
-                        <span>Active Intake Queue</span>
+                        <span>Active Vetting Queue</span>
                         <span class="badge bg-primary ms-1">{{ $vettingQueue->total() }}</span>
                     </a>
                 </li>
                 <li class="nav-item" role="presentation">
-                    <a class="nav-link" data-bs-toggle="tab" href="#tab-abandoned-followups" role="tab" aria-selected="false">
+                    <a class="nav-link {{ $tab === 'all-submissions' ? 'active' : '' }}" data-bs-toggle="tab" href="#tab-all-submissions" role="tab" aria-selected="{{ $tab === 'all-submissions' ? 'true' : 'false' }}">
+                        <em class="icon ni ni-list-index"></em>
+                        <span>All Prospect Submissions</span>
+                        <span class="badge bg-light text-muted ms-1">{{ $prospects->total() }}</span>
+                    </a>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <a class="nav-link {{ $tab === 'abandoned-followups' ? 'active' : '' }}" data-bs-toggle="tab" href="#tab-abandoned-followups" role="tab" aria-selected="{{ $tab === 'abandoned-followups' ? 'true' : 'false' }}">
                         <em class="icon ni ni-alert-fill {{ $abandonedFollowups->count() > 0 ? 'text-danger' : 'text-soft' }}"></em>
                         <span>Pending Follow-Up Pipeline</span>
                         @if($abandonedFollowups->count() > 0)
@@ -135,17 +144,15 @@
             </ul>
             <div class="card-inner">
                 <div class="tab-content">
-                    <!-- Tab 1: Active Acquisition Intake Queue -->
-                    <div class="tab-pane active" id="tab-vetting-queue" role="tabpanel">
-                        <div class="card-title-group mb-3">
-                            <div class="card-title">
-                                <h5 class="title">Active Acquisition Intake Queue</h5>
-                                <p class="text-soft small mb-0">Manuscripts undergoing editorial assessment, classification, and ISBN allocation.</p>
-                            </div>
+                    <!-- Tab 1: Active Acquisition Intake & Vetting Queue -->
+                    <div class="tab-pane {{ $tab === 'vetting-queue' ? 'active' : '' }}" id="tab-vetting-queue" role="tabpanel">
+                        <div class="mb-4 pb-3 border-bottom">
+                            <h5 class="title mb-1">Active Acquisition Intake &amp; Vetting Queue</h5>
+                            <p class="text-soft small mb-0">Manuscripts undergoing editorial assessment, classification, and post-payment ISBN allocation.</p>
                         </div>
 
                         <div class="table-responsive">
-                            <table class="table table-hover">
+                            <table class="table table-hover align-middle">
                                 <thead class="table-light">
                                     <tr>
                                         <th>Priority / Title</th>
@@ -191,14 +198,14 @@
                                             </span>
                                         </td>
                                         <td>
-                                            <span class="badge bg-light text-dark">{{ $item->metadata_file['isbn'] ?? 'Not Assigned' }}</span>
+                                            <span class="badge bg-outline-secondary">{{ ucfirst(str_replace('_', ' ', $item->status?->value ?? $item->status)) }}</span>
                                         </td>
                                         <td>
-                                            <span class="badge bg-outline-secondary">{{ ucfirst(str_replace('_', ' ', $item->status)) }}</span>
+                                            <span class="badge bg-light text-dark">{{ $item->metadata_file['isbn'] ?? 'Not Assigned' }}</span>
                                         </td>
                                         <td class="text-end">
                                             <a href="{{ route('dashboard.acquisition.show', $item->id) }}" class="btn btn-sm btn-primary">
-                                                <em class="icon ni ni-eye"></em> Review Vetting
+                                                <em class="icon ni ni-eye me-1"></em> Review &amp; Checklist
                                             </a>
                                         </td>
                                     </tr>
@@ -218,8 +225,107 @@
                         @endif
                     </div>
 
-                    <!-- Tab 2: Pending Follow-Up Pipeline -->
-                    <div class="tab-pane" id="tab-abandoned-followups" role="tabpanel">
+                    <!-- Tab 2: All Prospect Submissions -->
+                    <div class="tab-pane {{ $tab === 'all-submissions' ? 'active' : '' }}" id="tab-all-submissions" role="tabpanel">
+                        <div class="mb-4 pb-3 border-bottom d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <div>
+                                <h5 class="title mb-1">All Prospect Submissions</h5>
+                                <p class="text-soft small mb-0">Complete ledger of all incoming manuscript submissions and their current publishing status.</p>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th style="width: 80px;">ID</th>
+                                        <th>Author Information</th>
+                                        <th>Manuscript Details</th>
+                                        <th style="min-width: 140px;">Submitted On</th>
+                                        <th class="text-end" style="min-width: 130px;">Est. Revenue</th>
+                                        <th class="text-center" style="min-width: 120px;">Status</th>
+                                        <th class="text-end" style="width: 130px;">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @forelse($prospects as $prospect)
+                                    @php
+                                        $statusVal = $prospect->status?->value ?? $prospect->status;
+                                        $badgeClass = match($statusVal) {
+                                            'accepted', 'published', 'project_active' => 'bg-success',
+                                            'submitted', 'under_review', 'lead_captured', 'prospect' => 'bg-info',
+                                            'in_editing', 'in_design', 'contract_pending' => 'bg-warning',
+                                            'rejected' => 'bg-danger',
+                                            default => 'bg-secondary'
+                                        };
+                                    @endphp
+                                    <tr>
+                                        <td>
+                                            <a href="{{ route('dashboard.acquisition.show', $prospect->id) }}" class="fw-bold text-primary">
+                                                #{{ str_pad($prospect->id, 4, '0', STR_PAD_LEFT) }}
+                                            </a>
+                                        </td>
+                                        <td>
+                                            <a href="{{ route('dashboard.acquisition.show', $prospect->id) }}" class="fw-bold text-dark d-block fs-14px">
+                                                {{ $prospect->name }}
+                                            </a>
+                                            <span class="text-soft small d-block">{{ $prospect->email }}</span>
+                                            <span class="text-soft small d-block">{{ $prospect->phone_number }}</span>
+                                        </td>
+                                        <td>
+                                            <a href="{{ route('dashboard.acquisition.show', $prospect->id) }}" class="title d-block mb-1 text-dark fw-bold" style="font-family: var(--font-serif); font-size: 15px;">
+                                                <i>{{ $prospect->book_title }}</i>
+                                            </a>
+                                            <div class="d-flex align-items-center gap-1 flex-wrap">
+                                                <span class="badge badge-dim bg-outline-primary">{{ $prospect->genre }}</span>
+                                                <span class="badge badge-dim bg-outline-secondary">{{ number_format($prospect->number_of_words) }} Words</span>
+                                                @if($prospect->isTraditional())
+                                                    <span class="badge bg-success-dim text-success">Traditional</span>
+                                                @else
+                                                    <span class="badge bg-primary-dim text-primary">Osisi Hybrid</span>
+                                                @endif
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="d-block fw-medium text-dark">{{ $prospect->created_at->format('d M, Y') }}</span>
+                                            <span class="text-soft small">{{ $prospect->created_at->format('h:i A') }}</span>
+                                        </td>
+                                        <td class="text-end">
+                                            @if($prospect->isTraditional())
+                                                <span class="fw-bold text-success fs-14px">100% Funded</span>
+                                                <span class="d-block text-soft small">Traditional</span>
+                                            @else
+                                                <span class="fw-bold text-dark fs-14px">₦{{ number_format($prospect->total_calculated_fee ?? 0, 2) }}</span>
+                                                <span class="d-block text-soft small">{{ ucfirst($prospect->payment_status ?? 'unpaid') }}</span>
+                                            @endif
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="badge {{ $badgeClass }} text-white">{{ ucfirst(str_replace('_', ' ', $statusVal)) }}</span>
+                                        </td>
+                                        <td class="text-end">
+                                            <a href="{{ route('dashboard.acquisition.show', $prospect->id) }}" class="btn btn-sm btn-outline-primary">
+                                                <em class="icon ni ni-eye me-1"></em> Open
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    @empty
+                                    <tr>
+                                        <td colspan="7" class="text-center py-4 text-muted">No prospect submissions recorded yet.</td>
+                                    </tr>
+                                    @endforelse
+                                </tbody>
+                            </table>
+                        </div>
+
+                        @if($prospects->hasPages())
+                        <div class="mt-3">
+                            {{ $prospects->links() }}
+                        </div>
+                        @endif
+                    </div>
+
+                    <!-- Tab 3: Pending Follow-Up Pipeline -->
+                    <div class="tab-pane {{ $tab === 'abandoned-followups' ? 'active' : '' }}" id="tab-abandoned-followups" role="tabpanel">
                         <div class="card-title-group mb-3">
                             <div class="card-title">
                                 <h5 class="title text-danger d-flex align-items-center">

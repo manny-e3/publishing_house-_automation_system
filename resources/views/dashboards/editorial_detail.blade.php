@@ -161,9 +161,21 @@
                     <div class="card-inner">
                         <h6 class="title mb-2">Manuscript Excerpt & Submission Assets</h6>
                         @if($prospect->manuscript_file_path || $prospect->excerpt_file_path)
-                            <a href="{{ route('dashboard.editorial.download_manuscript', $prospect->id) }}" class="btn btn-primary w-100 mb-2">
-                                <em class="icon ni ni-download-cloud"></em> Download 3,000-Word Excerpt
+                            @php
+                                $canDownloadRaw = \App\Http\Controllers\ManuscriptViewerController::canDownloadRaw($prospect);
+                            @endphp
+                            <a href="{{ route('manuscripts.viewer', $prospect->id) }}" class="btn btn-primary w-100 mb-2">
+                                <em class="icon ni ni-eye me-1"></em> Open Secure Manuscript
                             </a>
+                            @if($canDownloadRaw)
+                                <a href="{{ route('dashboard.editorial.download_manuscript', $prospect->id) }}" class="btn btn-outline-primary btn-sm w-100 mb-2">
+                                    <em class="icon ni ni-download-cloud me-1"></em> Download 3,000-Word Excerpt
+                                </a>
+                            @else
+                                <div class="text-center small text-muted mb-2">
+                                    <em class="icon ni ni-lock me-1"></em> Raw download locked (use Secure Reader).
+                                </div>
+                            @endif
                         @else
                             <div class="alert alert-light text-center small text-muted mb-2">
                                 No excerpt document uploaded.

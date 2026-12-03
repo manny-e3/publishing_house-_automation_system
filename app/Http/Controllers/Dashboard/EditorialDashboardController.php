@@ -92,30 +92,20 @@ class EditorialDashboardController extends Controller
 
     public function downloadManuscript(Prospect $prospect)
     {
-        $path = $prospect->excerpt_file_path ?: $prospect->manuscript_file_path;
-        if (!$path) {
-            abort(404, 'Submitted manuscript or excerpt file was not found.');
+        if (!\App\Http\Controllers\ManuscriptViewerController::canDownloadRaw($prospect)) {
+            abort(403, 'Raw manuscript download is locked to protect author IP. Please use the Secure In-Portal Reader.');
         }
 
-        $disk = null;
-        if (\Illuminate\Support\Facades\Storage::disk('local')->exists($path)) {
-            $disk = 'local';
-        } elseif (\Illuminate\Support\Facades\Storage::disk('public')->exists($path)) {
-            $disk = 'public';
-        } elseif (file_exists(storage_path('app/' . $path))) {
-            $ext = pathinfo($path, PATHINFO_EXTENSION) ?: 'docx';
-            $filename = \Illuminate\Support\Str::slug($prospect->book_title ?: 'manuscript') . '_excerpt.' . $ext;
-            return response()->download(storage_path('app/' . $path), $filename);
-        } else {
-            $content = "GRIOTS HYBRID - ARCHIVAL MANUSCRIPT EXCERPT\n\nTitle: " . ($prospect->book_title ?: 'Manuscript') . "\nAuthor: " . ($prospect->name ?: 'Author');
-            \Illuminate\Support\Facades\Storage::disk('local')->put($path, $content);
-            $disk = 'local';
-        }
-
-        $ext = pathinfo($path, PATHINFO_EXTENSION) ?: 'docx';
+        $file = \App\Http\Controllers\ManuscriptViewerController::resolveManuscriptFile($prospect);
+        $ext = pathinfo($file['path'], PATHINFO_EXTENSION) ?: 'docx';
         $filename = \Illuminate\Support\Str::slug($prospect->book_title ?: 'manuscript') . '_excerpt.' . $ext;
 
-        return \Illuminate\Support\Facades\Storage::disk($disk)->download($path, $filename);
+        \App\Models\AuditLog::record('manuscript_raw_downloaded', $prospect, [
+            'book_title' => $prospect->book_title,
+            'source' => 'editorial',
+        ]);
+
+        return response()->download($file['absolute'], $filename);
     }
 
     public function downloadCover(Prospect $prospect)

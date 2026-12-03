@@ -14,5 +14,21 @@ enum PublishingModel: string
             self::HybridOsisi => 'Osisi Hybrid Model',
         };
     }
+
+    public function imprint(): string
+    {
+        return match ($this) {
+            self::Traditional => 'Griots Lounge Imprint',
+            self::HybridOsisi => 'Osisi Imprint',
+        };
+    }
+
+    public function imprintWithModel(): string
+    {
+        return match ($this) {
+            self::Traditional => 'Griots Lounge Imprint (Traditional)',
+            self::HybridOsisi => 'Osisi Imprint (Hybrid)',
+        };
+    }
 }
 

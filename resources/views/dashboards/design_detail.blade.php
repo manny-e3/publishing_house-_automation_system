@@ -734,10 +734,15 @@
                                     </tbody>
                                 </table>
 
-                                @if($prospect->manuscript_path)
-                                    <a href="{{ asset($prospect->manuscript_path) }}" class="btn btn-outline-primary btn-sm w-100 mb-2" target="_blank" download>
-                                        <em class="icon ni ni-file-text me-1"></em> Download Raw Manuscript
+                                @if($prospect->manuscript_path || $prospect->manuscript_file_path || $prospect->excerpt_file_path)
+                                    <a href="{{ route('manuscripts.viewer', $prospect->id) }}" class="btn btn-primary btn-sm w-100 mb-2">
+                                        <em class="icon ni ni-eye me-1"></em> Open Secure Manuscript
                                     </a>
+                                    @if(\App\Http\Controllers\ManuscriptViewerController::canDownloadRaw($prospect))
+                                        <a href="{{ route('admin.prospects.download_manuscript', $prospect->id) }}" class="btn btn-outline-secondary btn-sm w-100 mb-2">
+                                            <em class="icon ni ni-file-text me-1"></em> Download Raw Manuscript
+                                        </a>
+                                    @endif
                                 @endif
                                 @if($prospect->sample_chapter_path)
                                     <a href="{{ asset($prospect->sample_chapter_path) }}" class="btn btn-outline-secondary btn-sm w-100" target="_blank" download>

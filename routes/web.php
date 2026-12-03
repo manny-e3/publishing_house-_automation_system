@@ -79,6 +79,10 @@ Route::prefix('admin')->name('admin.')->middleware(['auth'])->group(function () 
     Route::get('/contracts', [\App\Http\Controllers\Admin\ContractController::class, 'index'])->name('contracts.index');
     Route::get('/contracts/{contract}/download', [\App\Http\Controllers\Admin\ContractController::class, 'download'])->name('contracts.download');
 
+    // Customers & Authors Directory (separate from staff User Management)
+    Route::get('/customers', [\App\Http\Controllers\Admin\CustomerController::class, 'index'])->name('customers.index');
+    Route::post('/customers/{prospect}/provision', [\App\Http\Controllers\Admin\CustomerController::class, 'provisionAccount'])->name('customers.provision');
+
     // Audit & Activity Logs
     Route::get('/audit-logs', [\App\Http\Controllers\Admin\AuditLogController::class, 'index'])->name('audit_logs.index');
     Route::get('/audit-logs/export', [\App\Http\Controllers\Admin\AuditLogController::class, 'export'])->name('audit_logs.export');
@@ -166,6 +170,7 @@ Route::middleware(['auth', \App\Http\Middleware\RoleDashboardGuard::class])->gro
         Route::get('/{prospect}/download/manuscript', [AcquisitionDashboardController::class, 'downloadManuscript'])->name('download_manuscript');
         Route::get('/{prospect}/download/cover', [AcquisitionDashboardController::class, 'downloadCover'])->name('download_cover');
         Route::post('/{prospect}/toggle-task', [AcquisitionDashboardController::class, 'toggleTask'])->name('task.toggle');
+        Route::post('/{prospect}/criteria', [AcquisitionDashboardController::class, 'saveCriteria'])->name('criteria.save');
         Route::post('/{prospect}/assign-isbn', [AcquisitionDashboardController::class, 'assignIsbn'])->name('isbn.assign');
     });
 
@@ -202,6 +207,13 @@ Route::middleware(['auth', \App\Http\Middleware\RoleDashboardGuard::class])->gro
         Route::post('/{prospect}/inventory', [DistributionDashboardController::class, 'addInventory'])->name('inventory.add');
         Route::post('/inventory/store', [DistributionDashboardController::class, 'storeInventory'])->name('inventory.store');
         Route::post('/{prospect}/validate-release', [DistributionDashboardController::class, 'releaseValidation'])->name('release.validate');
+    });
+
+    // Secure In-Portal Manuscript Viewer & Protection Controls
+    Route::prefix('manuscripts')->name('manuscripts.')->group(function () {
+        Route::get('/{prospect}/viewer', [\App\Http\Controllers\ManuscriptViewerController::class, 'show'])->name('viewer');
+        Route::get('/{prospect}/stream', [\App\Http\Controllers\ManuscriptViewerController::class, 'stream'])->name('stream');
+        Route::post('/{prospect}/toggle-download', [\App\Http\Controllers\ManuscriptViewerController::class, 'toggleDownloadAccess'])->name('toggle_download');
     });
 
     // Author Portal

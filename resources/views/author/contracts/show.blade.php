@@ -32,11 +32,11 @@
             <div class="bg-white p-12 shadow-sm max-w-2xl mx-auto border border-gray-200">
                 <div class="text-center mb-12">
                     <h2 class="text-2xl font-bold uppercase tracking-tighter">Official Publishing Agreement</h2>
-                    <p class="text-sm text-gray-400">Griots Hybrid</p>
+                    <p class="text-sm text-gray-500 font-semibold">{{ $contract->imprintLabel() }}</p>
                 </div>
 
                 <div class="space-y-6 text-sm">
-                    <p>This Agreement is entered into on this <strong>{{ $contract->created_at->format('F d, Y') }}</strong> between <strong>Griots Hybrid</strong> (hereinafter "The Publisher") and <strong>{{ $contract->project ? $contract->project->prospect->name : ($contract->prospect->name ?? 'The Author') }}</strong> (hereinafter "The Author").</p>
+                    <p>This Agreement is entered into on this <strong>{{ $contract->created_at->format('F d, Y') }}</strong> between <strong>{{ $contract->imprintName() }}</strong> (hereinafter "The Publisher") and <strong>{{ $contract->project ? $contract->project->prospect->name : ($contract->prospect->name ?? 'The Author') }}</strong> (hereinafter "The Author").</p>
                     
                     <h4 class="font-bold">1. GRANT OF RIGHTS</h4>
                     <p>The Author hereby grants and assigns to the Publisher the exclusive right to publish, distribute, and sell the Work titled <strong>"{{ $contract->project->prospect->book_title }}"</strong> in all formats throughout the world.</p>

@@ -15,11 +15,20 @@ class ContractService
      */
     public function generateContract(Project $project): Contract
     {
+        $prospect = $project->prospect;
+        $model = $prospect?->determined_model instanceof \App\Enums\PublishingModel
+            ? $prospect->determined_model
+            : ($prospect?->determined_model === 'traditional'
+                ? \App\Enums\PublishingModel::Traditional
+                : \App\Enums\PublishingModel::HybridOsisi);
+
         // 1. Prepare Data
         $data = [
             'project' => $project,
-            'author' => $project->prospect->name,
-            'book_title' => $project->prospect->book_title,
+            'author' => $prospect->name,
+            'book_title' => $prospect->book_title,
+            'imprint_name' => $model->imprint(),
+            'imprint_label' => $model->imprintWithModel(),
             'date' => now()->format('F d, Y'),
         ];
 

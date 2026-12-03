@@ -41,20 +41,41 @@ class WorkflowChecklistService
         'dummy_copy_editing_3' => 'Dummy Copy Editing 3',
     ];
 
+    public const ISBN_PAYMENT_GATED_KEYS = [
+        'application_for_isbn',
+        'log_acquired_isbn',
+    ];
+
     /**
-     * Retrieve active checklist tasks for a stage ('acquisition' or 'editorial') from DB,
-     * falling back to hardcoded defaults if no records have been seeded yet.
+     * Determine whether the author has completed payment for this prospect.
      */
-    public function getTasksForStage(string $stage): array
+    public function isProspectPaid(Prospect $prospect): bool
     {
-        if (\Illuminate\Support\Facades\Schema::hasTable('workflow_checklist_items') && WorkflowChecklistItem::where('stage', $stage)->exists()) {
-            return WorkflowChecklistItem::forStage($stage)
-                ->active()
-                ->pluck('label', 'key')
-                ->toArray();
+        return ($prospect->payment_status === 'paid') || $prospect->invoices()->where('status', 'paid')->exists();
+    }
+
+    /**
+     * Retrieve active checklist tasks for a stage ('acquisition' or 'editorial') strictly from DB.
+     * For 'acquisition', ISBN gates are only included once the author has made payment.
+     */
+    public function getTasksForStage(string $stage, ?Prospect $prospect = null): array
+    {
+        if (!\Illuminate\Support\Facades\Schema::hasTable('workflow_checklist_items')) {
+            return [];
         }
 
-        return $stage === 'acquisition' ? self::ACQUISITION_TASKS : self::EDITORIAL_TASKS;
+        $tasks = WorkflowChecklistItem::forStage($stage)
+            ->active()
+            ->pluck('label', 'key')
+            ->toArray();
+
+        if ($stage === 'acquisition' && $prospect !== null && !$this->isProspectPaid($prospect)) {
+            foreach (self::ISBN_PAYMENT_GATED_KEYS as $isbnKey) {
+                unset($tasks[$isbnKey]);
+            }
+        }
+
+        return $tasks;
     }
 
     /**

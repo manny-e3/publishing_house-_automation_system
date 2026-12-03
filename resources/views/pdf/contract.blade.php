@@ -15,11 +15,11 @@
 <body>
     <div class="header">
         <div class="title">Official Publishing Agreement</div>
-        <p>Griots Hybrid</p>
+        <p>{{ $imprint_label ?? 'Osisi Imprint (Hybrid)' }}</p>
     </div>
 
     <div class="section">
-        <p>This Agreement is entered into on this <strong>{{ $date }}</strong> between <strong>Griots Hybrid</strong> (hereinafter "The Publisher") and <strong>{{ $author }}</strong> (hereinafter "The Author").</p>
+        <p>This Agreement is entered into on this <strong>{{ $date }}</strong> between <strong>{{ $imprint_name ?? 'Osisi Imprint' }}</strong> (an imprint of Griots Hybrid, hereinafter "The Publisher") and <strong>{{ $author }}</strong> (hereinafter "The Author").</p>
     </div>
 
     <div class="section">

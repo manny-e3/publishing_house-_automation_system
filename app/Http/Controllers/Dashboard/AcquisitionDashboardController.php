@@ -42,7 +42,10 @@ class AcquisitionDashboardController extends Controller
             ->orderBy('created_at', 'desc')
             ->get();
 
-        // 3. Traditional Candidates vs Osisi Hybrid stats
+        // 3. All Prospect Submissions (complete intake ledger)
+        $prospects = Prospect::latest()->paginate(15, ['*'], 'prospects_page');
+
+        // 4. Traditional Candidates vs Osisi Hybrid stats
         $stats = [
             'total_prospects' => Prospect::count(),
             'traditional_candidates' => Prospect::where('determined_model', PublishingModel::Traditional->value)->count(),
@@ -56,33 +59,91 @@ class AcquisitionDashboardController extends Controller
             'critical_followups' => $abandonedFollowups->count(),
         ];
 
-        return view('dashboards.acquisition', compact('vettingQueue', 'abandonedFollowups', 'stats'));
+        $activeTab = $request->input('tab', 'vetting-queue');
+
+        return view('dashboards.acquisition', compact('vettingQueue', 'abandonedFollowups', 'prospects', 'stats', 'activeTab'));
     }
 
     public function show(Prospect $prospect)
     {
-        $acquisitionTasks = $this->checklistService->getTasksForStage('acquisition');
+        $acquisitionTasks = $this->checklistService->getTasksForStage('acquisition', $prospect);
         $progress = $this->checklistService->calculateProgress($prospect, $acquisitionTasks);
+        $isPaid = $this->checklistService->isProspectPaid($prospect);
+        $criteria = \App\Models\ReviewCriterion::where('is_active', true)->orderBy('sort_order')->get();
+        $evaluations = $prospect->evaluations()->get()->keyBy('review_criterion_id');
+        $canManageFullAcquisition = $this->canManageFullAcquisition();
+        $isEditorialOnly = !$canManageFullAcquisition && (auth()->user()?->hasRole('editorial') ?? false);
 
-        return view('dashboards.acquisition_detail', compact('prospect', 'acquisitionTasks', 'progress'));
+        return view('dashboards.acquisition_detail', compact(
+            'prospect',
+            'acquisitionTasks',
+            'progress',
+            'isPaid',
+            'criteria',
+            'evaluations',
+            'canManageFullAcquisition',
+            'isEditorialOnly'
+        ));
     }
 
     public function toggleTask(Request $request, Prospect $prospect)
     {
+        abort_unless($this->canManageFullAcquisition(), 403, 'Only Acquisitions or Admin can modify acquisition checklist gates.');
+
         $taskKey = $request->input('task_key');
         $completed = $request->boolean('completed');
-        $acquisitionTasks = $this->checklistService->getTasksForStage('acquisition');
+        $acquisitionTasks = $this->checklistService->getTasksForStage('acquisition', $prospect);
 
         if (!array_key_exists($taskKey, $acquisitionTasks)) {
-            return response()->json(['error' => 'Invalid acquisition task key'], 400);
+            return response()->json(['error' => 'Invalid or locked acquisition task key'], 400);
         }
 
         $result = $this->checklistService->setTaskStatus($prospect, $taskKey, $completed);
         return response()->json($result);
     }
 
+    /**
+     * Allow Editorial (as well as Acquisitions/Admin) to evaluate and save baseline review criteria
+     * without issuing a final acceptance/rejection or accessing financial functions.
+     */
+    public function saveCriteria(Request $request, Prospect $prospect)
+    {
+        $user = auth()->user();
+        abort_unless(
+            $user && $user->hasAnyRole(['admin', 'acquisition_admin', 'acquisitions', 'editorial']),
+            403,
+            'Unauthorized to evaluate acquisition criteria.'
+        );
+
+        $criteriaIds = \App\Models\ReviewCriterion::where('is_active', true)->pluck('id');
+        $submitted = $request->input('evaluation', []);
+        $notes = $request->input('reviewer_notes');
+
+        foreach ($criteriaIds as $criterionId) {
+            $passed = isset($submitted[$criterionId]['passed']);
+            \App\Models\ProspectEvaluation::updateOrCreate(
+                ['prospect_id' => $prospect->id, 'review_criterion_id' => $criterionId],
+                ['passed' => $passed, 'notes' => $notes]
+            );
+        }
+
+        \App\Models\AuditLog::record('acquisition_criteria_evaluated', $prospect, [
+            'evaluated_by' => $user->name,
+            'role' => $user->roles->pluck('name')->implode(', '),
+            'passed_count' => collect($submitted)->filter(fn ($item) => isset($item['passed']))->count(),
+        ]);
+
+        return redirect()->back()->with('success', 'Acquisitions review criteria assessment saved.');
+    }
+
     public function assignIsbn(Request $request, Prospect $prospect)
     {
+        abort_unless($this->canManageFullAcquisition(), 403, 'Only Acquisitions or Admin can assign ISBNs.');
+
+        if (!$this->checklistService->isProspectPaid($prospect)) {
+            return redirect()->back()->with('error', 'ISBN cannot be assigned until the author has completed payment.');
+        }
+
         $request->validate([
             'isbn' => 'required|string|max:50',
         ]);
@@ -104,31 +165,20 @@ class AcquisitionDashboardController extends Controller
 
     public function downloadManuscript(Prospect $prospect)
     {
-        $path = $prospect->excerpt_file_path ?: $prospect->manuscript_file_path;
-        if (!$path) {
-            abort(404, 'No manuscript document uploaded.');
+        if (!\App\Http\Controllers\ManuscriptViewerController::canDownloadRaw($prospect)) {
+            abort(403, 'Raw manuscript download is locked to protect author IP. Please use the Secure In-Portal Reader.');
         }
 
-        $disk = null;
-        if (\Illuminate\Support\Facades\Storage::disk('local')->exists($path)) {
-            $disk = 'local';
-        } elseif (\Illuminate\Support\Facades\Storage::disk('public')->exists($path)) {
-            $disk = 'public';
-        } elseif (file_exists(storage_path('app/' . $path))) {
-            $ext = pathinfo($path, PATHINFO_EXTENSION) ?: 'docx';
-            $filename = \Illuminate\Support\Str::slug($prospect->book_title ?: 'manuscript') . '_raw.' . $ext;
-            return response()->download(storage_path('app/' . $path), $filename);
-        } else {
-            // Placeholder fallback
-            $content = "GRIOTS HYBRID - ARCHIVAL MANUSCRIPT EXCERPT\n\nTitle: " . ($prospect->book_title ?: 'Manuscript') . "\nAuthor: " . ($prospect->name ?: 'Author');
-            \Illuminate\Support\Facades\Storage::disk('local')->put($path, $content);
-            $disk = 'local';
-        }
-
-        $ext = pathinfo($path, PATHINFO_EXTENSION) ?: 'docx';
+        $file = \App\Http\Controllers\ManuscriptViewerController::resolveManuscriptFile($prospect);
+        $ext = pathinfo($file['path'], PATHINFO_EXTENSION) ?: 'docx';
         $filename = \Illuminate\Support\Str::slug($prospect->book_title ?: 'manuscript') . '_raw.' . $ext;
 
-        return \Illuminate\Support\Facades\Storage::disk($disk)->download($path, $filename);
+        \App\Models\AuditLog::record('manuscript_raw_downloaded', $prospect, [
+            'book_title' => $prospect->book_title,
+            'source' => 'acquisitions',
+        ]);
+
+        return response()->download($file['absolute'], $filename);
     }
 
     public function downloadCover(Prospect $prospect)
@@ -150,6 +200,13 @@ class AcquisitionDashboardController extends Controller
         }
 
         abort(404, 'Cover file not found.');
+    }
+
+    private function canManageFullAcquisition(): bool
+    {
+        $user = auth()->user();
+
+        return $user !== null && $user->hasAnyRole(['admin', 'acquisition_admin', 'acquisitions']);
     }
 }
 

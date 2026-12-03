@@ -123,9 +123,29 @@
                                     </div>
                                     <ul class="d-flex flex-wrap" style="gap: 1rem;">
                                         @if($prospect->manuscript_file_path || $prospect->excerpt_file_path)
+                                        @php
+                                            $staffUnlocked = !empty($prospect->metadata_file['allow_staff_raw_download']);
+                                        @endphp
                                         <li>
-                                            <a href="{{ route('admin.prospects.download_manuscript', $prospect->id) }}" class="btn btn-outline-primary"><em class="icon ni ni-file-docs"></em><span>Download Excerpt</span></a>
+                                            <a href="{{ route('manuscripts.viewer', $prospect->id) }}" class="btn btn-primary"><em class="icon ni ni-eye"></em><span>Open Secure Reader</span></a>
                                         </li>
+                                        @if(\App\Http\Controllers\ManuscriptViewerController::canDownloadRaw($prospect))
+                                        <li>
+                                            <a href="{{ route('admin.prospects.download_manuscript', $prospect->id) }}" class="btn btn-outline-primary"><em class="icon ni ni-file-docs"></em><span>Download Raw File</span></a>
+                                        </li>
+                                        @endif
+                                        @if(auth()->user()?->hasRole('admin'))
+                                        <li>
+                                            <form action="{{ route('manuscripts.toggle_download', $prospect->id) }}" method="POST" class="m-0">
+                                                @csrf
+                                                <input type="hidden" name="allow" value="{{ $staffUnlocked ? '0' : '1' }}">
+                                                <button type="submit" class="btn {{ $staffUnlocked ? 'btn-outline-danger' : 'btn-outline-warning' }}">
+                                                    <em class="icon ni {{ $staffUnlocked ? 'ni-lock' : 'ni-unlock' }}"></em>
+                                                    <span>{{ $staffUnlocked ? 'Lock Staff Download' : 'Unlock Staff Download' }}</span>
+                                                </button>
+                                            </form>
+                                        </li>
+                                        @endif
                                         @endif
                                         @if($prospect->cover_design_path)
                                         <li>
@@ -280,90 +300,24 @@
                         </div>
 
                         <div class="col-lg-4">
+                            @include('partials.acquisition_review_and_checklist')
+
+                            @if($isPaid)
+                            <!-- ISBN Assignment Card (Unlocked after Author Payment) -->
                             <div class="card card-bordered shadow-sm">
                                 <div class="card-inner">
-                                    <div class="card-head mb-3">
-                                        <h6 class="title text-soft uppercase tracking-wider">Acquisitions Review</h6>
-                                    </div>
-                                    <p class="text-soft mb-4">Evaluate the manuscript excerpt against our baseline criteria.</p>
-                                    
-                                    @php
-                                        $currentStatus = $prospect->status?->value ?? $prospect->status;
-                                        $isReviewable = in_array($currentStatus, ['prospect', 'submitted', 'lead_captured', 'under_review']);
-                                    @endphp
-                                    
-                                    @if($isReviewable)
-                                    <form action="{{ route('admin.prospects.status', $prospect->id) }}" method="POST">
+                                    <h6 class="title mb-2">Assign ISBN (Payment Verified)</h6>
+                                    <p class="text-muted small mb-3">Enter the official 13-digit ISBN to complete the ISBN application and registry checklist gates.</p>
+                                    <form action="{{ route('dashboard.acquisition.isbn.assign', $prospect->id) }}" method="POST">
                                         @csrf
-                                        @method('PATCH')
-                                        <ul class="custom-control-group g-3 mb-4">
-                                            @foreach($criteria as $item)
-                                            <li>
-                                                <div class="custom-control custom-checkbox custom-control-pro">
-                                                    <input type="checkbox" name="evaluation[{{ $item->id }}][passed]" class="custom-control-input" id="chk-{{ $item->id }}">
-                                                    <label class="custom-control-label" for="chk-{{ $item->id }}">
-                                                        <span class="text-dark">{{ $item->label }}</span> 
-                                                        <br><small class="text-soft">{{ $item->description }}</small>
-                                                    </label>
-                                                </div>
-                                            </li>
-                                            @endforeach
-                                        </ul>
-
-                                        @if($criteria->isEmpty())
-                                            <p class="text-soft italic fs-13px mb-4">No specific criteria configured. You may proceed with the decision below.</p>
-                                        @endif
-
-                                        <div class="form-group mb-4">
-                                            <label class="form-label" for="reviewer_notes">Internal Notes (Optional)</label>
-                                            <div class="form-control-wrap">
-                                                <textarea class="form-control no-resize" name="reviewer_notes" id="reviewer_notes" placeholder="Internal remarks..." rows="3"></textarea>
-                                            </div>
-                                        </div>
-
-                                        <div class="d-flex" style="gap: 0.5rem;">
-                                            <button type="submit" name="status" value="accepted" class="btn btn-success fw-bold flex-grow-1"><em class="icon ni ni-check-circle"></em><span>Accept Manuscript</span></button>
-                                            <button type="button" class="btn btn-outline-danger btn-icon" data-bs-toggle="modal" data-bs-target="#rejectModal"><em class="icon ni ni-cross-circle"></em></button>
+                                        <div class="input-group input-group-sm">
+                                            <input type="text" name="isbn" class="form-control" placeholder="e.g. 978-978-789-012-3" value="{{ $prospect->metadata_file['isbn'] ?? '' }}" required>
+                                            <button type="submit" class="btn btn-primary">Save ISBN</button>
                                         </div>
                                     </form>
-                                    @else
-                                    @php
-                                        $isPositive = in_array($currentStatus, ['accepted', 'published', 'project_active', 'in_editing', 'in_design', 'ready_for_print', 'contract_pending']);
-                                    @endphp
-                                    <div class="alert alert-{{ $isPositive ? 'success' : 'danger' }} alert-icon">
-                                        <em class="icon ni ni-{{ $isPositive ? 'check' : 'cross' }}-circle"></em> 
-                                        This manuscript status is <strong>{{ strtoupper(str_replace('_', ' ', $currentStatus)) }}</strong>.
-                                    </div>
-                                    @endif
-                                    
-                                    <!-- Modal Alert Reject -->
-                                    <div class="modal fade" tabindex="-1" id="rejectModal">
-                                        <div class="modal-dialog" role="document">
-                                            <div class="modal-content">
-                                                <div class="modal-body modal-body-lg text-center">
-                                                    <div class="nk-modal">
-                                                        <em class="nk-modal-icon icon icon-circle icon-circle-xxl ni ni-cross bg-danger"></em>
-                                                        <h4 class="nk-modal-title">Reject Manuscript?</h4>
-                                                        <div class="nk-modal-text">
-                                                            <p class="lead">Are you sure you want to officially reject this manuscript from {{ $prospect->name }}? This action will mark it closed.</p>
-                                                        </div>
-                                                        <form action="{{ route('admin.prospects.status', $prospect->id) }}" method="POST" class="mt-4">
-                                                            @csrf
-                                                            @method('PATCH')
-                                                            <div class="nk-modal-action d-flex justify-content-center" style="gap:0.5rem;">
-                                                                <button type="submit" name="status" value="rejected" class="btn btn-lg btn-mw btn-danger">Yes, Reject</button>
-                                                                <a href="#" class="btn btn-lg btn-mw btn-light" data-bs-dismiss="modal">Cancel</a>
-                                                            </div>
-                                                        </form>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <!-- End Modal -->
-
                                 </div>
                             </div>
+                            @endif
                         </div>
                     </div>
                 </div>

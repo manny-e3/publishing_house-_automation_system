@@ -40,4 +40,41 @@ class Contract extends Model
     {
         return $this->belongsTo(Project::class);
     }
+
+    /**
+     * Resolve the imprint name for this contract.
+     * Traditional contracts fall under Griots Lounge Imprint; Hybrid contracts fall under Osisi Imprint.
+     */
+    public function imprintName(): string
+    {
+        $prospect = $this->prospect ?? $this->project?->prospect;
+
+        if ($prospect && $prospect->determined_model instanceof \App\Enums\PublishingModel) {
+            return $prospect->determined_model->imprint();
+        }
+
+        if ($prospect && $prospect->determined_model === 'traditional') {
+            return \App\Enums\PublishingModel::Traditional->imprint();
+        }
+
+        return \App\Enums\PublishingModel::HybridOsisi->imprint();
+    }
+
+    /**
+     * Resolve the imprint name with its publishing model label.
+     */
+    public function imprintLabel(): string
+    {
+        $prospect = $this->prospect ?? $this->project?->prospect;
+
+        if ($prospect && $prospect->determined_model instanceof \App\Enums\PublishingModel) {
+            return $prospect->determined_model->imprintWithModel();
+        }
+
+        if ($prospect && $prospect->determined_model === 'traditional') {
+            return \App\Enums\PublishingModel::Traditional->imprintWithModel();
+        }
+
+        return \App\Enums\PublishingModel::HybridOsisi->imprintWithModel();
+    }
 }
