@@ -63,7 +63,7 @@ class SendAuthorNotifications
             Mail::to($event->prospect->email)->send(new AuthorAcknowledgment($event->prospect));
             
             // Internal Alert: Acquisitions Team & Admins
-            $recipients = User::role(['acquisitions', 'admin'])->pluck('email')->unique();
+            $recipients = $this->emailsForRoles(['acquisition_admin', 'acquisitions', 'admin']);
             
             if ($recipients->isNotEmpty()) {
                 Mail::to($recipients)->send(new \App\Mail\NewProspectAlert($event->prospect));
@@ -160,13 +160,13 @@ class SendAuthorNotifications
             }
 
             // 2. Notify Finance/Management (N-06)
-            $financeRecipients = User::role(['finance', 'admin'])->pluck('email')->unique();
+            $financeRecipients = $this->emailsForRoles(['finance', 'admin']);
             if ($financeRecipients->isNotEmpty()) {
                 Mail::to($financeRecipients)->send(new \App\Mail\PaymentReceiptAlert($event->invoice));
             }
 
             // 3. Notify Editorial Team (N-07)
-            $editorialRecipients = User::role(['editorial', 'admin'])->pluck('email')->unique();
+            $editorialRecipients = $this->emailsForRoles(['editorial', 'admin']);
             if ($editorialRecipients->isNotEmpty()) {
                 Mail::to($editorialRecipients)->send(new \App\Mail\NewProjectAlert($event->invoice));
             }
@@ -186,13 +186,13 @@ class SendAuthorNotifications
             $targetRole = match($event->stage) {
                 'editing', 'formatting' => 'editorial',
                 'book_cover_isbn'       => 'design',
-                'printing', 'distribution', 'sales_promotion' => 'logistics',
+                'printing', 'distribution', 'sales_promotion' => 'print_distribution',
                 default                 => 'admin',
             };
 
             // Fetch recipients for the specific role + always include admin
             $rolesToNotify = [$targetRole, 'admin'];
-            $recipients = User::role($rolesToNotify)->pluck('email')->unique();
+            $recipients = $this->emailsForRoles($rolesToNotify);
 
             if ($recipients->isNotEmpty()) {
                 Mail::to($recipients)->send(new \App\Mail\DevelopmentStageAlert($event->project, $event->stage));
@@ -201,5 +201,14 @@ class SendAuthorNotifications
         } catch (\Exception $e) {
             Log::error('Pipeline Internal Alert Failed: ' . $e->getMessage());
         }
+    }
+
+    private function emailsForRoles(array $roles): \Illuminate\Support\Collection
+    {
+        return User::whereHas('roles', fn ($q) => $q->whereIn('name', $roles))
+            ->pluck('email')
+            ->filter()
+            ->unique()
+            ->values();
     }
 }
