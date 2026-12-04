@@ -171,22 +171,22 @@
                                     </p>
 
                                     @if($prospect->epub_file_url)
-                                        <div class="card card-bordered bg-lighter rounded-3 p-3 mb-2">
-                                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
-                                                <div class="d-flex align-items-center">
-                                                    <div class="user-avatar bg-success-dim text-success me-3" style="width: 44px; height: 44px; border-radius: 8px;">
+                                        <div class="border bg-lighter rounded-3 mb-2" style="display: block; padding: 14px 16px; height: auto; overflow: visible;">
+                                            <div class="d-flex justify-content-between align-items-center flex-wrap" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                                                <div class="d-flex align-items-center" style="display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 240px;">
+                                                    <div class="user-avatar bg-success-dim text-success flex-shrink-0" style="width: 44px; height: 44px; border-radius: 8px; flex-shrink: 0;">
                                                         <em class="icon ni ni-file-code fs-3"></em>
                                                     </div>
-                                                    <div>
-                                                        <span class="fw-bold text-dark d-block fs-14px">
+                                                    <div style="min-width: 0;">
+                                                        <span class="fw-bold text-dark d-block fs-14px" style="word-break: break-word; line-height: 1.35;">
                                                             {{ \Illuminate\Support\Str::slug($prospect->book_title ?: 'manuscript') }}_epub_reflowable.epub
                                                         </span>
-                                                        <span class="text-success small d-flex align-items-center gap-1 mt-1" style="font-size: 12px;">
+                                                        <span class="text-success small d-flex align-items-center gap-1 mt-1" style="font-size: 12px; line-height: 1.35; display: flex; align-items: center; gap: 4px; margin-top: 4px;">
                                                             <em class="icon ni ni-check-circle-fill"></em> Verified production artifact ready for release
                                                         </span>
                                                     </div>
                                                 </div>
-                                                <div class="d-flex align-items-center gap-2">
+                                                <div class="d-flex align-items-center flex-wrap" style="display: flex; align-items: center; flex-wrap: wrap; gap: 8px; flex-shrink: 0;">
                                                     <a href="{{ asset($prospect->epub_file_url) }}" class="btn btn-sm btn-outline-success bg-white d-inline-flex align-items-center gap-1 px-3 py-1 shadow-sm" target="_blank" download style="min-height: 34px; line-height: 1.4; font-weight: 500;">
                                                         <em class="icon ni ni-download fs-6"></em> <span>Download</span>
                                                     </a>
