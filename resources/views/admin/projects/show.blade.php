@@ -107,8 +107,8 @@
                                             'sales_promotion' => 95,
                                             'reviews' => 100
                                         ];
-                                        $currentStage = $project->current_stage ?? 'project_recording';
-                                        $progress = $stageProgress[$currentStage] ?? 0;
+                                        $currentStage = $project->effective_stage;
+                                        $progress = $project->progress_percentage;
                                     @endphp
                                     
                                     <div class="project-progress mb-4">

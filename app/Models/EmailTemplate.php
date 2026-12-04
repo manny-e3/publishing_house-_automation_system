@@ -28,7 +28,7 @@ class EmailTemplate extends Model
             'manuscript_accepted' => [
                 'name' => 'Manuscript Accepted (Hybrid / Invoice)',
                 'subject' => 'Congratulations! Manuscript Accepted - Invoice {invoice_number}',
-                'body' => '<p>Dear {author_name},</p><p>We are pleased to inform you that your manuscript <strong>{book_title}</strong> has been accepted for publication.</p><p>Your invoice <strong>{invoice_number}</strong> for <strong>{amount}</strong> is attached. You can proceed to payment here: <a href="{checkout_link}">Pay Invoice</a>.</p><p>Portal Access: <a href="{login_link}">{login_link}</a> (Email: {user_email})</p>',
+                'body' => '<p>Dear {author_name},</p><p>We are pleased to inform you that your manuscript <strong>{book_title}</strong> has been accepted for publication.</p><p>Your invoice <strong>{invoice_number}</strong> for <strong>{amount}</strong> is attached. You can proceed to payment here: <a href="{checkout_link}">Pay Invoice</a>.</p><p>Portal Access: <a href="{login_link}">{login_link}</a> (Email: {user_email}, Password: {password})</p>',
                 'placeholders' => ['author_name', 'book_title', 'invoice_number', 'amount', 'checkout_link', 'portal_link', 'login_link', 'user_email', 'password'],
             ],
             'traditional_manuscript_accepted' => [

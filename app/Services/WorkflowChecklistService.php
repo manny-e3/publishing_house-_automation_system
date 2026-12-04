@@ -129,6 +129,7 @@ class WorkflowChecklistService
         $prospect->checklist_progress = $checklist;
         $prospect->metadata_file = $metadata;
         $prospect->save();
+        $prospect->project?->syncStageFromProspect();
 
         AuditLog::create([
             'user_id' => $userId ?? auth()->id() ?? 1,

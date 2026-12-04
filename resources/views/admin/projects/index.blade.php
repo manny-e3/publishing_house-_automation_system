@@ -62,8 +62,8 @@
                                         @endphp
                                         @forelse($projects as $project)
                                         @php
-                                            $currentStage = $project->current_stage ?? 'project_recording';
-                                            $progress = $stageProgress[$currentStage] ?? 0;
+                                            $currentStage = $project->effective_stage;
+                                            $progress = $project->progress_percentage;
                                             $color = $stageColors[$currentStage] ?? 'primary';
                                             $initials = collect(explode(' ', $project->prospect->book_title))->take(2)->map(fn($w) => strtoupper(substr($w, 0, 1)))->join('');
                                         @endphp
