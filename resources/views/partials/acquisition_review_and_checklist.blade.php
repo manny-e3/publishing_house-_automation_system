@@ -87,7 +87,7 @@
                     @endphp
                     <li class="w-100">
                         <div class="custom-control custom-checkbox custom-control-pro w-100">
-                            <input type="checkbox" name="evaluation[{{ $item->id }}][passed]" class="custom-control-input" id="chk-{{ $item->id }}" {{ $savedEval?->passed ? 'checked' : '' }}>
+                            <input type="checkbox" name="evaluation[{{ $item->id }}][passed]" class="custom-control-input" id="chk-{{ $item->id }}" autocomplete="off" {{ $savedEval?->passed ? 'checked' : '' }}>
                             <label class="custom-control-label w-100" for="chk-{{ $item->id }}">
                                 <div class="d-block">
                                     <span class="fw-bold text-dark d-block">{{ $item->label }}</span>
