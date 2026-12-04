@@ -26,12 +26,12 @@
                                     default => 'bg-secondary'
                                 };
                             @endphp
-                            <div class="mb-3">
-                                <div class="d-flex align-items-center flex-wrap gap-2 mb-2">
-                                    <h2 class="nk-block-title page-title mb-0" style="font-family: 'EB Garamond', Georgia, serif; font-size: 1.9rem; line-height: 1.3; color: #1c274c;">
+                            <div class="mb-3" style="display: block; width: 100%;">
+                                <div class="d-flex align-items-center flex-wrap" style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 10px;">
+                                    <h2 class="nk-block-title page-title mb-0" style="font-family: 'EB Garamond', Georgia, serif; font-size: 1.9rem; line-height: 1.25; color: #1c274c; margin: 0;">
                                         {{ $prospect->book_title }}
                                     </h2>
-                                    <div class="d-inline-flex align-items-center gap-1 flex-wrap">
+                                    <div class="d-inline-flex align-items-center flex-wrap" style="display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px;">
                                         <span class="badge {{ $phaseBadge }} text-white text-uppercase px-2.5 py-1" style="font-size: 11px;">
                                             {{ ucfirst(str_replace('_', ' ', $currentPhase)) }}
                                         </span>
@@ -46,8 +46,8 @@
                                         @endif
                                     </div>
                                 </div>
-                                <div class="nk-block-des text-soft mt-1">
-                                    <p class="mb-0 fs-14px" style="line-height: 1.6;">
+                                <div class="nk-block-des text-soft" style="display: block; clear: both; margin-top: 6px; position: static;">
+                                    <p class="mb-0 fs-14px" style="line-height: 1.6; margin: 0;">
                                         Author: <strong class="text-dark">{{ $prospect->name }}</strong>
                                         <span class="text-muted mx-2">&bull;</span> Model: <strong class="text-dark">{{ $prospect->isTraditional() ? 'Traditional' : 'Osisi Hybrid' }}</strong>
                                         <span class="text-muted mx-2">&bull;</span> Word Count: <strong class="text-dark">{{ number_format($prospect->number_of_words) }}</strong>
