@@ -280,90 +280,19 @@
                             </div>
                         </section>
 
-                        <section class="bg-white shadow-sm overflow-hidden border border-gray-200 border-l-4 border-l-brand-accent" x-data="{ open: false, signed: false, signName: '' }">
+                        <section class="bg-white shadow-sm overflow-hidden border border-gray-200 border-l-4 border-l-brand-accent">
                             <div class="flex items-center space-x-3 bg-gray-50 px-6 py-4 md:px-8 border-b border-gray-200">
                                 <span class="w-8 h-8 bg-brand-accent/10 text-brand-accent rounded-full flex items-center justify-center font-bold text-sm">3</span>
-                                <h2 class="text-xl font-serif text-gray-900 uppercase tracking-wide">Submission Agreement</h2>
+                                <h2 class="text-xl font-serif text-gray-900 uppercase tracking-wide">Submission Confirmation</h2>
                             </div>
-                            <div class="p-6 md:p-8 space-y-6">
-                                <div class="flex items-center justify-between bg-gray-50 p-6 border border-dashed border-gray-300 rounded-sm">
-                                    <div class="flex items-center space-x-4">
-                                        <template x-if="signed">
-                                            <div class="bg-green-100 p-2 rounded-full text-green-600">
-                                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                                            </div>
-                                        </template>
-                                        <template x-if="!signed">
-                                            <div class="bg-brand-accent/10 p-2 rounded-full text-brand-accent">
-                                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
-                                            </div>
-                                        </template>
-                                        <div>
-                                            <p class="font-bold text-gray-900" x-text="signed ? 'Agreement Signed Successfully' : 'Legal Signature Required'"></p>
-                                            <p class="text-xs text-gray-500" x-text="signed ? 'Signed by ' + signName : 'Please review and sign the terms to proceed'"></p>
-                                        </div>
-                                    </div>
-                                    <button type="button" @click="open = true" class="px-6 py-3 bg-brand-dark text-white text-xs font-bold tracking-widest uppercase hover:bg-gray-800 transition-colors">
-                                        <span x-text="signed ? 'REVIEW SIGNATURE' : 'REVIEW & SIGN AGREEMENT'"></span>
-                                    </button>
-                                </div>
-
-                                {{-- Hidden Fields for Submission --}}
-                                <input type="hidden" name="agreement_terms" :value="signed ? '1' : ''" required>
-                                <input type="hidden" name="agreement_name" x-model="signName" required>
-
-                                {{-- Signing Modal --}}
-                                <div x-show="open" 
-                                     x-transition:enter="transition ease-out duration-300"
-                                     x-transition:enter-start="opacity-0"
-                                     x-transition:enter-end="opacity-100"
-                                     x-transition:leave="transition ease-in duration-200"
-                                     x-transition:leave-start="opacity-100"
-                                     x-transition:leave-end="opacity-0"
-                                     class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
-                                     @keydown.escape.window="open = false"
-                                     style="display: none;">
-                                    
-                                    <div class="bg-white max-w-2xl w-full shadow-2xl rounded-sm overflow-hidden" @click.away="open = false">
-                                        <div class="p-8 border-b border-gray-100 flex items-center justify-between">
-                                            <h3 class="text-2xl font-serif font-bold">Submission Agreement</h3>
-                                            <button type="button" @click="open = false" class="text-gray-400 hover:text-gray-900">
-                                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                                            </button>
-                                        </div>
-                                        
-                                        <div class="p-8 max-h-[400px] overflow-y-auto bg-gray-50 text-sm text-gray-600 leading-relaxed space-y-4">
-                                            <p class="font-bold text-gray-900">Please read the following terms carefully:</p>
-                                            <p><strong>1. Confidentiality:</strong> Griots Hybrid acknowledges that the manuscript submitted is the intellectual property of the Author and is confidential. We will not reproduce, distribute, or disclose the contents to third parties without explicit consent, except for internal evaluation.</p>
-                                            <p><strong>2. Evaluation Purpose:</strong> The manuscript is submitted solely for the purpose of evaluation by our editorial team. This submission does not constitute a guarantee of publication. A separate Publishing Agreement will be issued upon acceptance.</p>
-                                            <p><strong>3. Warranty:</strong> The Author warrants that they are the sole owner of the work and that it does not infringe upon any existing copyright or legal rights of others.</p>
-                                            <p><strong>4. Data Usage:</strong> You consent to the storage of your contact information for the purpose of communicating about this submission.</p>
-                                        </div>
-
-                                        <div class="p-8 space-y-6">
-                                            <div>
-                                                <label class="flex items-center space-x-3 cursor-pointer">
-                                                    <input type="checkbox" x-model="signed" class="w-5 h-5 text-brand-dark border-gray-300 rounded focus:ring-brand-dark cursor-pointer">
-                                                    <span class="text-sm font-medium text-gray-700">I acknowledge and agree to the terms stated above.</span>
-                                                </label>
-                                            </div>
-                                            
-                                            <div x-show="signed" x-transition>
-                                                <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Electronic Signature (Full Name)</label>
-                                                <input type="text" x-model="signName" placeholder="Type your full legal name" 
-                                                       class="w-full border-b-2 border-gray-200 focus:border-brand-accent py-3 font-serif text-xl outline-none transition-colors">
-                                            </div>
-
-                                            <div class="pt-4 flex items-center justify-end space-x-4">
-                                                <button type="button" @click="open = false" class="text-sm font-bold text-gray-400 hover:text-gray-900 px-6">CANCEL</button>
-                                                <button type="button" @click="if(signed && signName) { open = false } else { alert('Please sign and provide your name') }" 
-                                                        class="bg-brand-accent text-white font-bold text-xs tracking-widest px-8 py-4 uppercase hover:bg-brand-accentHover transition-colors disabled:opacity-50">
-                                                    CONFIRM SIGNATURE
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
+                            <div class="p-6 md:p-8 space-y-4">
+                                <p class="text-xs text-gray-600 leading-relaxed bg-amber-50 border border-amber-200 p-4 rounded-sm">
+                                    <strong>Evaluation Policy:</strong> Submitting this enquiry does not constitute an offer or publishing contract. A formal Publishing Agreement will only be issued for signature once your manuscript has been reviewed and approved.
+                                </p>
+                                <label class="flex items-start space-x-3 cursor-pointer">
+                                    <input type="checkbox" name="agreement_terms" value="1" required checked class="w-5 h-5 mt-0.5 text-brand-dark border-gray-300 rounded focus:ring-brand-dark cursor-pointer">
+                                    <span class="text-sm text-gray-700">I confirm that I hold the rights to this manuscript and submit it for initial editorial evaluation.</span>
+                                </label>
                             </div>
                         </section>
                     </div>

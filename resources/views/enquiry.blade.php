@@ -480,19 +480,11 @@
                             </div>
 
                             <div class="pt-4 border-t border-gray-100 space-y-4">
-                                <div>
-                                    <label class="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-1.5">Author Electronic Signature Name <span class="text-red-500">*</span></label>
-                                    <input type="text" name="agreement_name" required placeholder="Type your full legal name to verify"
-                                           :value="signatureName || authorName"
-                                           @input="signatureName = $event.target.value"
-                                           class="w-full bg-gray-50 border border-gray-200 rounded py-2.5 px-3.5 text-sm text-gray-900 focus:bg-white focus:border-brand-terracotta focus:ring-0 transition">
-                                </div>
-
                                 <label class="flex items-start space-x-2.5 cursor-pointer">
                                     <input type="checkbox" name="agreement_terms" value="1" checked required
                                            class="w-4 h-4 mt-0.5 text-brand-terracotta border-gray-300 rounded focus:ring-brand-terracotta">
                                     <span class="text-xs text-gray-600">
-                                        I hereby certify that I hold full legal intellectual property rights to this work and agree to the submission evaluation terms.
+                                        I hereby certify that I hold full legal intellectual property rights to this work and agree to submit it for initial editorial evaluation. (No contract or signature is executed until your manuscript is approved.)
                                     </span>
                                 </label>
 

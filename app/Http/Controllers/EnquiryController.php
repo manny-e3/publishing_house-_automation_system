@@ -133,7 +133,7 @@ class EnquiryController extends Controller
             'manuscript_file' => 'required|file|mimes:pdf,doc,docx|max:25600',
             'cover_design_file' => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:25600',
             
-            'agreement_name' => 'required|string|max:255',
+            'agreement_name' => 'nullable|string|max:255',
             'agreement_terms' => 'accepted',
         ]);
 

@@ -20,12 +20,7 @@ class ContractController extends Controller
      */
     public function show(Contract $contract)
     {
-        $prospect = $contract->prospect ?? $contract->project->prospect;
-        $user = auth()->user();
-
-        if ($prospect && $prospect->email !== $user->email && $prospect->user_id !== $user->id) {
-            abort(403, 'Unauthorized access to this contract.');
-        }
+        $this->authorizeAndEnsureApproved($contract);
 
         return view('author.contracts.show', compact('contract'));
     }
@@ -69,6 +64,8 @@ class ContractController extends Controller
      */
     public function sign(Request $request, Contract $contract)
     {
+        $this->authorizeAndEnsureApproved($contract);
+
         $request->validate([
             'name' => 'required|string|max:255',
             'agree' => 'accepted'
@@ -80,5 +77,32 @@ class ContractController extends Controller
 
         return redirect()->route('author.dashboard')
             ->with('success', 'Contract signed successfully. Your project is now moving to production.');
+    }
+
+    private function authorizeAndEnsureApproved(Contract $contract): void
+    {
+        $prospect = $contract->prospect ?? $contract->project?->prospect;
+        $user = auth()->user();
+
+        if ($prospect && $prospect->email !== $user->email && $prospect->user_id !== $user->id) {
+            abort(403, 'Unauthorized access to this contract.');
+        }
+
+        if ($prospect) {
+            $status = $prospect->status instanceof \BackedEnum ? $prospect->status->value : (string) $prospect->status;
+            $approvedStatuses = [
+                'accepted',
+                'contract_pending',
+                'project_active',
+                'in_editing',
+                'in_design',
+                'ready_for_print',
+                'published',
+            ];
+
+            if (!in_array($status, $approvedStatuses, true)) {
+                abort(403, 'Contract signing is only available after your manuscript has been approved.');
+            }
+        }
     }
 }

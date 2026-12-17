@@ -145,7 +145,7 @@ class ProspectService
             'payment_status' => $paymentStatus,
 
             // Legal Agreement & Marketing Consent
-            'agreement_name' => $data['agreement_name'],
+            'agreement_name' => $data['agreement_name'] ?? $data['name'],
             'agreement_terms' => true,
             'marketing_opt_in' => !empty($data['marketing_opt_in']),
             'ip_address' => $ipAddress,
@@ -178,13 +178,7 @@ class ProspectService
             }
         }
 
-        // 6. Generate & Auto-Sign Submission Agreement
-        $this->contractService->generateSubmissionContract($prospect, [
-            'name' => $data['agreement_name'],
-            'ip' => $ipAddress
-        ]);
-
-        // 7. Dispatch Event
+        // 6. Dispatch Event (Contracts are only issued after manuscript approval)
         event(new ProspectSubmitted($prospect));
 
         return $prospect;
